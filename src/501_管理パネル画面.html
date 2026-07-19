@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スタナビ CONTROL CENTER</title>
+<style>
+:root{--bg:#111827;--side:#172033;--card:#202a3d;--card2:#252f43;--line:#344057;--text:#f7f9fc;--muted:#9eabc0;--blue:#4d7cff;--green:#37c97b;--yellow:#f2bf57;--red:#ef6a6a;--sidebar:25%;--shadow:0 16px 36px rgba(0,0,0,.23)}
+*{box-sizing:border-box}html,body{margin:0;min-width:0;min-height:100%;background:#d9deea;font-family:Inter,"Noto Sans JP","Segoe UI",sans-serif;color:var(--text)}button,a{font:inherit;color:inherit}button{cursor:pointer}.app{width:min(1520px,calc(100vw - 64px));height:calc(100vh - 64px);min-height:720px;margin:32px auto;display:grid;grid-template-columns:var(--sidebar) 1fr;background:var(--bg);border:1px solid #263149;border-radius:15px;overflow:hidden;box-shadow:0 28px 70px rgba(29,39,63,.32);transition:grid-template-columns .24s ease}.app.collapsed{--sidebar:86px}
+.sidebar{position:relative;background:linear-gradient(180deg,#192338,#151e30);border-right:1px solid #303b50;padding:28px 20px 22px;display:flex;flex-direction:column;overflow:hidden}.brand{display:flex;align-items:center;gap:14px;padding:2px 9px 32px;white-space:nowrap}.brand-mark{width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#6690ff,#315fe1);display:grid;place-items:center;box-shadow:0 8px 18px #2f5ee34a;font-size:17px;font-weight:900}.brand-text strong{display:block;font-size:17px;letter-spacing:.02em}.brand-text small{display:block;color:#8493aa;font-size:10px;margin-top:4px;letter-spacing:.08em}.collapse{position:absolute;right:14px;top:83px;width:30px;height:30px;border:1px solid #39465d;border-radius:8px;background:#202a3d;color:#aab6c9;display:grid;place-items:center;z-index:2}.nav{display:grid;gap:7px;margin-top:25px}.nav a{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:12px;min-height:48px;padding:7px 10px;border:1px solid transparent;border-radius:8px;text-decoration:none;white-space:nowrap;color:#b8c3d2;font-size:14px;font-weight:650}.nav a:hover{background:#222d42;border-color:#35435a;color:#fff}.nav a.active{background:linear-gradient(90deg,#4d7cff,#416de8);color:#fff;box-shadow:0 7px 16px #315ee83b}.ico{width:28px;height:28px;display:grid;place-items:center;font-size:11px;font-weight:850;border-radius:6px;border:1px solid #3b485e}.active .ico{border-color:#8ba7ff}.nav-bottom{margin-top:auto}.sidebar-note{padding:17px 12px 0;color:#66748b;font-size:10px;line-height:1.6;white-space:nowrap}.app.collapsed .brand-text,.app.collapsed .nav-label,.app.collapsed .sidebar-note{display:none}.app.collapsed .sidebar{padding-inline:17px}.app.collapsed .brand{padding-inline:4px}.app.collapsed .collapse{right:9px}.app.collapsed .nav a{grid-template-columns:34px;padding-inline:8px}.app.collapsed .collapse span{transform:rotate(180deg)}
+.workspace{padding:26px 28px 28px;display:grid;grid-template-rows:auto 1fr;gap:20px;min-width:0;overflow:hidden}.topbar{display:flex;align-items:flex-start;justify-content:space-between}.title small{color:#8898af;font-size:11px;font-weight:700;letter-spacing:.11em}.title h1{font-size:25px;margin:6px 0 0;letter-spacing:.01em}.system-online{display:flex;align-items:center;gap:9px;margin-top:7px;color:#a8b5c7;font-size:12px}.system-online i{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #37c97b1c}.time{padding:10px 14px;border:1px solid #344057;border-radius:8px;color:#aab6c7;font-size:12px;background:#171f2e}
+.content{display:grid;grid-template-rows:174px minmax(0,1fr);gap:18px;min-height:0}.summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}.card{background:linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.025);overflow:hidden}.summary-card{padding:20px 22px;position:relative}.card-label{font-size:13px;color:#bbc5d3;font-weight:700}.card-sub{font-size:10px;color:#74839a;margin-top:5px}.status-list{display:grid;grid-template-columns:1fr 1fr;gap:9px 15px;margin-top:19px}.status-item{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #354158;padding-top:9px;font-size:12px;color:#aab6c7}.state{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800}.state i{width:7px;height:7px;border-radius:50%;background:currentColor}.ok{color:var(--green)}.attention-main{display:flex;align-items:end;gap:9px;margin-top:18px}.attention-main strong{font-size:37px;line-height:1;color:var(--yellow)}.attention-main span{color:#a8b4c4;font-size:12px}.attention-lines{display:flex;gap:18px;margin-top:16px;color:#a6b2c4;font-size:11px}.attention-lines b{color:#fff;font-size:14px;margin-left:5px}.current-row{display:flex;align-items:center;gap:16px;margin-top:20px}.job-code{width:64px;height:64px;border-radius:11px;background:#4d7cff1c;border:1px solid #527bf2;color:#7fa0ff;display:grid;place-items:center;font-size:23px;font-weight:900}.job-name{font-size:18px;font-weight:800}.job-name small{display:block;font-size:11px;color:#8594aa;margin-top:7px;font-weight:500}.processing{position:absolute;right:19px;bottom:18px;background:#f2bf5717;border:1px solid #9a7a3e;color:var(--yellow);padding:6px 9px;border-radius:6px;font-size:10px;font-weight:800}
+.lower{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,.85fr);gap:18px;min-height:0}.card-head{height:62px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #354158}.card-head h2{font-size:14px;margin:0}.card-head span{font-size:10px;color:#75859d}.log-card{display:grid;grid-template-rows:62px minmax(0,1fr)}.log-body{background:#141c2a;padding:5px 20px 15px;overflow:auto}.log-entry{display:grid;grid-template-columns:72px 42px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;min-height:68px;border-bottom:1px solid #2d394d;font-size:12px}.log-time{grid-column:1;grid-row:1 / span 2;align-self:center;font-family:Consolas,monospace;color:#718198}.log-code{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:10px;font-weight:850;color:#82a2ff}.log-title{grid-column:3;grid-row:1;font-weight:700;color:#dfe5ed;min-width:0}.log-detail{grid-column:3;grid-row:2;color:#8796aa;font-size:10px;text-align:left;min-width:0}.log-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px}.log-dot.yellow{background:var(--yellow)}
+.flow-card{display:grid;grid-template-rows:62px minmax(0,1fr)}.flow{padding:20px 24px;overflow:auto}.stage{position:relative;display:grid;grid-template-columns:42px 1fr;gap:14px;min-height:76px}.stage:not(:last-child):before{content:"";position:absolute;left:20px;top:41px;bottom:-2px;width:1px;background:#425169}.stage-code{width:42px;height:42px;border-radius:9px;border:1px solid #40506a;background:#1a2435;display:grid;place-items:center;color:#8493aa;font-size:11px;font-weight:850;z-index:1}.stage-copy{padding-top:3px}.stage-name{font-size:13px;font-weight:750;color:#b7c1cf}.stage-copy small{display:block;color:#6f7e94;font-size:10px;margin-top:6px}.stage.done .stage-code{border-color:#347c5a;color:var(--green);background:#193328}.stage.active .stage-code{border-color:#537ff7;color:#fff;background:var(--blue);box-shadow:0 7px 17px #315ee845}.stage.active .stage-name{color:#fff}.stage.active .stage-copy small{color:#8fa8e8}.flow-foot{margin-top:1px;padding:12px;border-radius:8px;background:#192438;border:1px solid #344159;color:#8d9bb0;font-size:10px;line-height:1.6}
+@media(max-height:820px){.app{height:calc(100vh - 32px);margin:16px auto}.workspace{padding-block:20px}.content{grid-template-rows:205px minmax(0,1fr)}.summary-card{padding-top:19px}.status-list{margin-top:20px}.current-row{margin-top:21px}.stage{min-height:60px}.log-entry{min-height:48px}}
+
+/* PC layout refinement */
+.time{display:inline-block;margin-top:8px;padding:5px 10px;border:1px solid #344057;border-radius:6px;color:#8e9db3;font-size:10px;background:#171f2e}
+.system-online{min-width:220px;margin-top:0;padding:14px 18px;border:1px solid #34644d;border-radius:8px;background:linear-gradient(180deg,#12271e,#0b1c15);box-shadow:inset 0 0 22px rgba(55,201,123,.08),0 0 15px rgba(55,201,123,.1);justify-content:center;gap:11px;color:#56e698;font-size:15px;font-weight:850;letter-spacing:.08em;text-shadow:0 0 7px rgba(86,230,152,.9),0 0 16px rgba(55,201,123,.55)}
+.system-online i{width:11px;height:11px;background:#56e698;box-shadow:0 0 6px #56e698,0 0 14px #37c97b}
+.content{grid-template-rows:224px minmax(0,1fr)}
+.summary-card{padding:24px}.card-label{font-size:14px}.card-sub{font-size:11px;margin-top:7px}
+.status-list{gap:14px 18px;margin-top:27px}.status-item{padding-top:13px;font-size:13px}.state{font-size:11px}
+.attention-main{margin-top:26px}.attention-main strong{font-size:42px}.attention-main span{font-size:13px}.attention-lines{margin-top:23px;font-size:12px}.attention-lines b{font-size:15px}
+.current-row{gap:18px;margin-top:28px}.job-code{width:70px;height:70px;font-size:25px}.job-name{font-size:20px}.job-name small{font-size:12px;margin-top:9px}.processing{right:21px;bottom:20px;padding:7px 10px;font-size:11px}
+.log-title{font-weight:750;color:#dfe5ed}.log-title.notice{color:#f2bf57}.log-title.complete{color:#4bd58c}.log-title.info{color:#73a5ff}
+@media(max-height:820px){.content{grid-template-rows:205px minmax(0,1fr)}.summary-card{padding-top:19px}.status-list{margin-top:20px}.current-row{margin-top:21px}}
+@media(max-width:980px){
+  .app{--sidebar:142px;width:calc(100vw - 16px);height:calc(100vh - 16px);min-height:620px;margin:8px auto;border-radius:10px}
+  .sidebar{padding:20px 11px 16px}.brand{padding:2px 4px 28px}.brand-text{display:none}.nav-label{display:inline}.sidebar-note{display:none}.brand-mark{width:40px;height:40px}.collapse{right:8px;top:75px}.nav{margin-top:20px}.nav a{grid-template-columns:28px 1fr;gap:8px;padding-inline:7px;font-size:12px}.ico{width:28px}.nav-bottom{margin-top:auto}
+  .app.collapsed{--sidebar:78px}.app.collapsed .nav-label{display:none}.app.collapsed .nav a{grid-template-columns:34px;padding-inline:9px}.app.collapsed .collapse span{transform:rotate(180deg)}
+  .workspace{padding:20px 16px 16px;gap:16px}.title h1{font-size:22px}.system-online{min-width:180px;padding:12px;font-size:13px}.content{grid-template-rows:268px minmax(0,1fr);gap:14px}.summary{gap:12px}.summary-card{padding:18px 15px}.card-label{font-size:12px}.card-sub{font-size:10px}.status-list{gap:12px 10px;margin-top:20px}.status-item{align-items:flex-start;flex-direction:column;gap:5px;font-size:11px;padding-top:10px}.state{font-size:9px}.attention-main{margin-top:23px}.attention-main strong{font-size:36px}.attention-main span{font-size:11px}.attention-lines{gap:8px;margin-top:21px;font-size:10px}.attention-lines b{font-size:13px}.current-row{gap:8px;margin-top:23px;align-items:flex-start}.job-code{width:52px;height:52px;flex:none;font-size:20px}.job-name{min-width:0;font-size:15px;line-height:1.35}.job-name small{font-size:10px;margin-top:5px}.processing{position:static;display:block;width:max-content;margin:13px 0 0 auto;padding:5px 7px;font-size:9px}.lower{grid-template-columns:minmax(0,1.3fr) minmax(245px,.8fr);gap:14px}.card-head{height:54px;padding:0 15px}.log-card{grid-template-rows:54px minmax(0,1fr)}.log-body{padding:4px 14px 10px}.log-entry{grid-template-columns:60px 36px minmax(0,1fr);min-height:64px;column-gap:7px;font-size:11px}.log-code{font-size:9px}.log-detail{font-size:9px}.flow-card{grid-template-rows:54px minmax(0,1fr)}.flow{padding:15px 17px}.stage{grid-template-columns:35px 1fr;gap:11px;min-height:63px}.stage:not(:last-child):before{left:17px;top:35px}.stage-code{width:35px;height:35px;font-size:10px}.stage-name{font-size:12px}.stage-copy small{font-size:9px;margin-top:4px}.flow-foot{padding:9px;font-size:9px}
+}
+@media(max-width:720px){.app{--sidebar:78px}.brand-text,.nav-label,.sidebar-note{display:none}.nav a{grid-template-columns:34px;padding-inline:9px}.collapse span{transform:rotate(180deg)}.content{grid-template-rows:235px minmax(0,1fr)}.lower{grid-template-columns:minmax(0,1.15fr) minmax(220px,.8fr)}}
+@media(max-width:1250px) and (min-width:981px){
+  .app{--sidebar:182px;width:calc(100vw - 32px);height:calc(100vh - 32px);min-height:650px;margin:16px auto}
+  .sidebar{padding-inline:14px}.brand{padding-inline:2px}.brand-text strong{font-size:15px}.nav a{grid-template-columns:28px 1fr;gap:9px;padding-inline:7px;font-size:12px}.workspace{padding:22px 18px 18px;gap:16px}.content{grid-template-rows:252px minmax(0,1fr);gap:16px}.summary{gap:14px}.summary-card{padding:21px 18px}.status-list{gap:14px 12px;margin-top:22px}.status-item{align-items:flex-start;flex-direction:column;gap:5px;font-size:11px;padding-top:11px}.state{font-size:10px}.attention-main{margin-top:22px}.attention-lines{margin-top:18px;gap:11px}.current-row{margin-top:22px;gap:11px;align-items:flex-start}.job-code{width:58px;height:58px;font-size:22px;flex:none}.job-name{min-width:0;font-size:17px;line-height:1.35}.processing{position:static;display:block;width:max-content;margin:12px 0 0 auto}.lower{grid-template-columns:minmax(0,1.35fr) minmax(250px,.78fr);gap:16px}
+}
+@media(max-width:1250px){
+  .content{grid-template-rows:248px minmax(0,1fr)}
+  .attention-main{margin-top:21px}.attention-lines{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:17px}
+  .attention-lines span{display:flex;align-items:baseline;justify-content:space-between;min-width:0;padding-top:8px;border-top:1px solid #354158;white-space:nowrap}
+  .attention-lines span:first-child{grid-column:1 / -1}.attention-lines b{margin-left:7px;flex:none}
+}
+/* Smartphone layout: overview, log, then process flow */
+.mobile-menu-toggle,.mobile-scrim{display:none}
+@media(max-width:720px){
+  html,body{background:#101827}.app{--sidebar:260px;width:100%;height:auto;min-height:100vh;margin:0;display:block;border:0;border-radius:0;overflow:visible}.sidebar{position:fixed;z-index:30;top:0;bottom:0;left:0;width:260px;padding:25px 18px 20px;transform:translateX(-102%);transition:transform .24s ease;box-shadow:16px 0 38px rgba(0,0,0,.32)}.app.mobile-menu-open .sidebar{transform:translateX(0)}.mobile-scrim{position:fixed;z-index:20;inset:0;background:rgba(2,7,15,.58);opacity:0;pointer-events:none;transition:opacity .24s ease}.app.mobile-menu-open .mobile-scrim{display:block;opacity:1;pointer-events:auto}.sidebar .brand-text,.sidebar .nav-label{display:inline}.sidebar .sidebar-note{display:block}.sidebar .collapse{display:none}.sidebar .brand{padding:2px 4px 26px}.sidebar .nav{margin-top:18px;gap:8px}.sidebar .nav a{display:none}.sidebar .nav a.mobile-enabled{display:grid;grid-template-columns:32px 1fr;gap:11px;padding:8px 9px;font-size:14px}.sidebar .nav-bottom{margin-top:18px}.workspace{padding:16px 14px 24px;display:block;overflow:visible}.topbar{display:grid;grid-template-columns:38px 1fr;align-items:start;gap:0 10px}.mobile-menu-toggle{display:grid;gap:4px;width:36px;height:36px;margin-top:4px;padding:9px 8px;border:1px solid #3a4b64;border-radius:8px;background:#19263a}.mobile-menu-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:#c6d3e1}.title small{font-size:9px;letter-spacing:.08em}.title h1{font-size:20px;margin-top:4px}.time{margin-top:7px;font-size:9px;padding:4px 7px}.system-online{grid-column:1 / -1;min-width:0;width:100%;margin-top:13px;padding:11px 13px;font-size:13px}.content{display:block}.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px;margin-bottom:12px}.summary-card{padding:16px 14px;min-height:0}.summary-card:first-child{grid-column:1 / -1}.card-label{font-size:12px}.card-sub{font-size:9px;margin-top:4px}.status-list{grid-template-columns:1fr 1fr;gap:9px 12px;margin-top:15px}.status-item{padding-top:8px;gap:4px;font-size:10px}.state{font-size:9px}.attention-main{margin-top:17px;gap:6px}.attention-main strong{font-size:34px}.attention-main span{font-size:10px}.attention-lines{grid-template-columns:1fr;gap:7px;margin-top:14px}.attention-lines span:first-child{grid-column:auto}.attention-lines span{padding-top:6px;font-size:9px}.attention-lines b{font-size:12px}.current-row{margin-top:18px;gap:8px}.job-code{width:47px;height:47px;font-size:18px}.job-name{font-size:13px;line-height:1.28}.job-name small{font-size:9px;margin-top:4px}.processing{margin-top:9px;padding:5px 7px;font-size:9px}.lower{display:block}.log-card{height:345px;margin-bottom:12px}.flow-card{min-height:530px}.card-head{height:52px;padding:0 15px}.card-head h2{font-size:13px}.log-card{grid-template-rows:52px minmax(0,1fr)}.log-body{padding:4px 13px 9px}.log-entry{grid-template-columns:58px 35px minmax(0,1fr);min-height:61px;font-size:10px}.log-code,.log-detail{font-size:9px}.flow-card{grid-template-rows:52px minmax(0,1fr)}.flow{padding:18px 18px}.stage{min-height:78px}.stage-name{font-size:13px}.stage-copy small{font-size:10px}.flow-foot{font-size:10px;padding:11px}.app.collapsed{--sidebar:260px}.app.collapsed .nav-label{display:inline}.app.collapsed .nav a{grid-template-columns:32px 1fr;padding:8px 9px}
+}
+</style>
+<style>
+.publish-stage,.workbench-stage{cursor:pointer;border-radius:9px;padding:8px;margin:-8px;transition:.15s ease}.publish-stage:hover,.publish-stage:focus,.workbench-stage:hover,.workbench-stage:focus{outline:none;background:#1c2940}.publish-stage.publish-ready .stage-code{border-color:#347c5a;color:var(--green);background:#193328}.publish-modal-backdrop{display:none;position:fixed;z-index:100;inset:0;background:rgba(4,12,25,.66);align-items:center;justify-content:center;padding:18px}.publish-modal-backdrop.show{display:flex}.publish-modal{width:min(720px,100%);max-height:calc(100vh - 36px);overflow:auto;background:#fff;color:#16253b;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.42)}.publish-modal-head{padding:20px 22px;border-bottom:1px solid #d9e2ec;display:flex;justify-content:space-between;gap:12px}.publish-modal-head h2{margin:0;font-size:19px;color:#0b1f3a}.publish-modal-head p{margin:5px 0 0;color:#62738b;font-size:13px}.publish-modal-body{padding:20px 22px}.publish-summary{padding:13px;border-radius:10px;background:#fff8e7;border:1px solid #f2d68e;color:#7a4d00;font-size:13px;line-height:1.65}.publish-summary.ok{background:#ecfdf3;border-color:#abeac7;color:#087a59}.publish-list{margin-top:14px;border:1px solid #d9e2ec;border-radius:10px;overflow:hidden}.publish-row{display:grid;grid-template-columns:120px 1fr 100px;gap:10px;padding:11px 12px;border-bottom:1px solid #e5ebf2;font-size:13px}.publish-row:last-child{border-bottom:0}.publish-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.publish-field label{display:block;margin-bottom:5px;font-size:12px;font-weight:800}.publish-field input{width:100%;height:42px;border:1px solid #b9c9dd;border-radius:8px;padding:0 10px}.publish-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.publish-btn{min-height:42px;padding:0 15px;border:0;border-radius:8px;font-weight:800;cursor:pointer;background:#0b1f3a;color:#fff}.publish-btn.secondary{background:#fff;color:#0b1f3a;border:1px solid #b9c9dd}.publish-btn:disabled{background:#e6edf5;color:#8d9aad;cursor:not-allowed}.publish-result{margin-top:12px;font-size:13px;white-space:pre-wrap}.publish-result.error{color:#b42318}.publish-result.ok{color:#087a59}@media(max-width:640px){.publish-row{grid-template-columns:1fr;gap:3px}.publish-form{grid-template-columns:1fr}.publish-modal-head,.publish-modal-body{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">ス</div><div class="brand-text"><strong>スタナビ</strong><small>CONTROL CENTER</small></div></div>
+    <button class="collapse" id="collapse" type="button" aria-label="メニューを折り畳む" aria-expanded="true"><span>‹</span></button>
+    <nav class="nav">
+      <a class="active" href="#overview"><span class="ico">OV</span><span class="nav-label">ダッシュボード</span></a>
+      <a class="mobile-enabled" href="?page=collection" onclick="return openStanaviPage(event,'collection','AI収集管理')"><span class="ico">AI</span><span class="nav-label">AI収集管理</span></a>
+      <a href="?page=review" onclick="return openReviewWorkbench(event)"><span class="ico">WB</span><span class="nav-label">ワークベンチ</span></a>
+      <a class="mobile-enabled" href="?page=tag" onclick="return openStanaviPage(event,'tag','タグ選別')"><span class="ico">TG</span><span class="nav-label">タグ選別</span></a>
+      <a class="mobile-enabled" href="#publishStage"><span class="ico">PB</span><span class="nav-label">公開管理</span></a>
+      <a class="mobile-enabled" href="?page=search" onclick="return openStanaviPage(event,'search','検索サイト')"><span class="ico">SC</span><span class="nav-label">検索サイト確認</span></a>
+      <a href="#master-database" onclick="return openMasterDatabase(event)"><span class="ico">DB</span><span class="nav-label">マスターDB</span></a>
+    </nav>
+    <nav class="nav nav-bottom"><a class="mobile-enabled" href="#settings"><span class="ico">SE</span><span class="nav-label">システム管理</span></a></nav>
+    <div class="sidebar-note">スタナビ OPERATION SYSTEM<br>ADMINISTRATION ACCESS</div>
+  </aside>
+  <div class="mobile-scrim" id="mobileScrim" aria-hidden="true"></div>
+  <main class="workspace">
+    <header class="topbar">
+      <button class="mobile-menu-toggle" id="mobileMenu" type="button" aria-label="メニューを開く" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="title"><small>スタナビ OPERATIONS</small><h1>Control Center</h1><div class="time">LAST CHECK&nbsp;&nbsp;<span id="lastCheckTime">--:--:--</span></div></div>
+      <div class="system-online" id="systemOnline"><i></i><span id="systemOnlineText">SYSTEM CHECKING</span></div>
+    </header>
+    <div class="content">
+      <section class="summary">
+        <article class="card summary-card"><div class="card-label">SYSTEM STATUS</div><div class="card-sub">各システムの稼働状況</div><div class="status-list">
+          <div class="status-item">AI収集<span class="state" id="statusAi"><i></i><span>確認中</span></span></div><div class="status-item">保管庫<span class="state" id="statusWorkbench"><i></i><span>確認中</span></span></div>
+          <div class="status-item">公開DB<span class="state" id="statusPublicDb"><i></i><span>確認中</span></span></div><div class="status-item">検索公開<span class="state" id="statusSearch"><i></i><span>確認中</span></span></div>
+        </div></article>
+        <article class="card summary-card"><div class="card-label">ATTENTION</div><div class="card-sub">現在確認が必要な項目</div><div class="attention-main"><strong id="attentionTotal">0</strong><span>件の要確認</span></div><div class="attention-lines"><span>公式URL確認待ち<b id="attentionUrlWait">0</b></span><span>公開保留<b id="attentionPublishWait">0</b></span><span>ERROR<b id="attentionError">0</b></span></div></article>
+        <article class="card summary-card"><div class="card-label">CURRENT PROCESS</div><div class="card-sub">現在進行中の工程</div><div class="current-row"><div class="job-code" id="currentProcessCode">--</div><div class="job-name" id="currentProcessName">状態確認中<small id="currentProcessDetail">データを読み込んでいます</small></div></div><span class="processing" id="currentProcessStatus">確認中</span></article>
+      </section>
+      <section class="lower">
+        <article class="card log-card"><div class="card-head"><h2>SYSTEM LOG</h2><span>RECENT ACTIVITY</span></div><div class="log-body" id="systemLogBody">
+          <div class="log-entry"><span class="log-time">--:--:--</span><span class="log-code">[--]</span><span class="log-title info">ログを読み込んでいます</span><span class="log-detail">PLEASE WAIT</span></div>
+        </div></article>
+        <article class="card flow-card"><div class="card-head"><h2>PROCESS FLOW</h2><span>J3 ACTIVE</span></div><div class="flow">
+          <div class="stage" id="flowJ1"><div class="stage-code">J1</div><div class="stage-copy"><div class="stage-name">AI収集</div><small id="flowJ1Detail">状態確認中</small></div></div>
+          <div class="stage" id="flowJ2"><div class="stage-code">J2</div><div class="stage-copy"><div class="stage-name">保管庫整理</div><small id="flowJ2Detail">状態確認中</small></div></div>
+          <div class="stage workbench-stage" id="workbenchStage" role="button" tabindex="0" aria-label="審査ワークベンチを開く"><div class="stage-code">J3</div><div class="stage-copy"><div class="stage-name">ワークベンチ確認</div><small id="flowJ3Detail">状態確認中</small></div></div>
+          <div class="stage publish-stage" id="publishStage" role="button" tabindex="0" aria-label="公開管理を開く"><div class="stage-code">J4</div><div class="stage-copy"><div class="stage-name">A/B公開候補管理</div><small id="publishStageDetail">状態確認中</small></div></div>
+          <div class="stage" id="flowJ5"><div class="stage-code">J5</div><div class="stage-copy"><div class="stage-name">検索公開確認</div><small id="flowJ5Detail">状態確認中</small></div></div>
+          <div class="flow-foot" id="flowFoot">現在工程を確認しています。</div>
+        </div></article>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="publish-modal-backdrop" id="publishModalBackdrop">
+  <section class="publish-modal" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+    <div class="publish-modal-head"><div><h2 id="publishModalTitle">J4 公開管理</h2><p>公開候補をまとめて確認し、認証後に公開DB_Aへ反映します。</p></div><button class="publish-btn secondary" type="button" onclick="closePublishModal()">閉じる</button></div>
+    <div class="publish-modal-body"><div id="publishSummary" class="publish-summary">読込中です。</div><div id="publishList" class="publish-list"></div><div id="publishPinSetup" class="publish-form" style="display:none"><div class="publish-field"><label>実行者名または運用ID</label><input id="publishSetupActor"></div><div class="publish-field"><label>公開用PIN（4〜12桁）</label><input id="publishNewPin" type="password" inputmode="numeric"></div><div class="publish-field"><label>公開用PIN（確認）</label><input id="publishConfirmPin" type="password" inputmode="numeric"></div></div><div id="publishControls" class="publish-form" style="display:none"><div class="publish-field"><label>通常公開の最低件数</label><input id="publishMinimumCount" type="number" min="1" max="999"></div><div class="publish-field"><label>実行者名または運用ID</label><input id="publishActor"></div><div class="publish-field"><label>公開用PIN</label><input id="publishPin" type="password" inputmode="numeric"></div></div><div class="publish-actions"><button id="publishPinSetupButton" class="publish-btn" type="button" onclick="setupPublishPin()" style="display:none">公開用PINを設定</button><button id="publishSaveMinimumButton" class="publish-btn secondary" type="button" onclick="savePublishMinimum()" style="display:none">最低件数を保存</button><button id="publishExecuteButton" class="publish-btn" type="button" onclick="executeNormalPublish()" style="display:none">認証して通常公開</button></div><div id="publishResult" class="publish-result"></div></div>
+  </section>
+</div>
+<script>
+const app=document.getElementById('app');const button=document.getElementById('collapse');const mobileMenu=document.getElementById('mobileMenu');const mobileScrim=document.getElementById('mobileScrim');
+button.addEventListener('click',()=>{const collapsed=app.classList.toggle('collapsed');button.setAttribute('aria-expanded',String(!collapsed));button.setAttribute('aria-label',collapsed?'メニューを展開する':'メニューを折り畳む')});
+function toggleMobileMenu(force){const open=typeof force==='boolean'?force:!app.classList.contains('mobile-menu-open');app.classList.toggle('mobile-menu-open',open);mobileMenu.setAttribute('aria-expanded',String(open));mobileMenu.setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く')}
+mobileMenu.addEventListener('click',()=>toggleMobileMenu());mobileScrim.addEventListener('click',()=>toggleMobileMenu(false));
+document.querySelectorAll('.sidebar a').forEach(link=>link.addEventListener('click',()=>toggleMobileMenu(false)));
+function openStanaviPage(event,page,label){
+  if(event)event.preventDefault();
+  google.script.run
+    .withSuccessHandler(function(url){
+      if(!url){window.alert((label||'画面')+'のURLを取得できませんでした。');return;}
+      window.top.location.href=url+(url.indexOf('?')>=0?'&':'?')+'page='+encodeURIComponent(page);
+    })
+    .withFailureHandler(function(error){window.alert((label||'画面')+'を開けませんでした。\n'+(error&&error.message?error.message:String(error||'')));})
+    .getStanaviWebAppUrlForNavigation();
+  return false;
+}
+function openReviewWorkbench(event){return openStanaviPage(event,'review','ワークベンチ')}
+function openMasterDatabase(event){
+  if(event)event.preventDefault();
+  google.script.run
+    .withSuccessHandler(function(url){
+      if(!url){window.alert('マスターデータベースのURLを取得できませんでした。');return;}
+      window.top.location.href=url;
+    })
+    .withFailureHandler(function(error){window.alert('マスターデータベースを開けませんでした。\n'+(error&&error.message?error.message:String(error||'')));})
+    .getStanaviMasterDatabaseUrlForNavigation();
+  return false;
+}
+let controlDashboard=null;
+let publishDashboard=null;
+
+function publishEsc(v){
+  return String(v==null?'':v)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+function setStateElement(id,ok,text){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.classList.toggle('ok',!!ok);
+  const textEl=el.querySelector('span');
+  if(textEl)textEl.textContent=text;
+}
+
+function setFlowState(id,state){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.classList.remove('done','active');
+  if(state)el.classList.add(state);
+}
+
+function loadControlDashboard(){
+  google.script.run
+    .withSuccessHandler(function(data){
+      controlDashboard=data||{};
+      publishDashboard=controlDashboard.publish||{};
+      renderControlDashboard();
+      if(document.getElementById('publishModalBackdrop').classList.contains('show')){
+        renderPublishModal();
+      }
+    })
+    .withFailureHandler(function(error){
+      const message=error&&error.message?error.message:String(error||'不明なエラー');
+      document.getElementById('systemOnlineText').textContent='SYSTEM ERROR';
+      document.getElementById('publishStageDetail').textContent='管理データの読込に失敗';
+      const summary=document.getElementById('publishSummary');
+      summary.textContent='管理パネル情報を読み込めませんでした。'+message;
+      summary.className='publish-summary';
+      publishResult(message,'error');
+    })
+    .getStanaviControlDashboard();
+}
+
+function renderControlDashboard(){
+  const d=controlDashboard||{};
+  const attention=d.attention||{};
+  const wb=d.workbench||{};
+  const publish=d.publish||{};
+  const process=d.process||{};
+  const system=d.system||{};
+  const latest=(d.log&&Array.isArray(d.log.latest))?d.log.latest:[];
+
+  document.getElementById('attentionTotal').textContent=Number(attention.total||0);
+  document.getElementById('attentionUrlWait').textContent=Number(attention.urlWait||0);
+  document.getElementById('attentionPublishWait').textContent=Number(attention.publishWait||0);
+  document.getElementById('attentionError').textContent=Number(attention.error||0);
+
+  document.getElementById('currentProcessCode').textContent=process.code||'--';
+  document.getElementById('currentProcessName').childNodes[0].nodeValue=(process.current||'状態未取得');
+  document.getElementById('currentProcessDetail').textContent=process.detail||'';
+  document.getElementById('currentProcessStatus').textContent=process.status||'確認中';
+
+  const lastTime=String(d.updatedAt||'').split(' ').pop()||'--:--:--';
+  document.getElementById('lastCheckTime').textContent=lastTime;
+  document.getElementById('systemOnlineText').textContent=system.online?'SYSTEM ONLINE':'SYSTEM ERROR';
+
+  setStateElement('statusAi',true,wb.jobCount>0?'取得済み':'待機中');
+  setStateElement('statusWorkbench',!!system.wbAvailable,system.wbAvailable?'正常稼働':'未接続');
+  setStateElement('statusPublicDb',!!(system.publicAAvailable&&system.publicBAvailable),(system.publicAAvailable&&system.publicBAvailable)?'ONLINE':'未接続');
+  setStateElement('statusSearch',!!system.publicAAvailable,system.publicAAvailable?'ONLINE':'未接続');
+
+  renderPublishStage();
+  renderSystemLog(latest);
+  renderProcessFlow(d);
+}
+
+function renderSystemLog(latest){
+  const body=document.getElementById('systemLogBody');
+  if(!latest.length){
+    body.innerHTML='<div class="log-entry"><span class="log-time">--:--:--</span><span class="log-code">[--]</span><span class="log-title info">処理ログはまだありません</span><span class="log-detail">NO ACTIVITY</span></div>';
+    return;
+  }
+
+  body.innerHTML=latest.map(function(item){
+    const level=['notice','complete','info'].indexOf(item.level)>=0?item.level:'info';
+    const code=item.processType?String(item.processType).slice(0,4):'LOG';
+    return '<div class="log-entry">'+
+      '<span class="log-time">'+publishEsc(item.time||'--:--:--')+'</span>'+
+      '<span class="log-code">['+publishEsc(code)+']</span>'+
+      '<span class="log-title '+level+'">'+publishEsc(item.processType||'システム処理')+'</span>'+
+      '<span class="log-detail">'+publishEsc(item.message||item.result||'')+'</span>'+
+    '</div>';
+  }).join('');
+}
+
+function renderProcessFlow(d){
+  const wb=d.workbench||{};
+  const publish=d.publish||{};
+  const process=d.process||{};
+
+  const jobCount=Number(wb.jobCount||0);
+  const basicCount=Number(wb.basicCount||0);
+  const reviewCount=Number(wb.reviewWorkCount||0);
+  const candidateCount=Number(publish.candidateCount||0);
+  const publicCount=Number(publish.publicACount||0);
+
+  document.getElementById('flowJ1Detail').textContent=jobCount+'件の入力案件';
+  document.getElementById('flowJ2Detail').textContent=basicCount+'件を保管';
+  document.getElementById('flowJ3Detail').textContent=reviewCount+'件を確認';
+  document.getElementById('flowJ5Detail').textContent=publicCount+'件を公開中';
+
+  ['flowJ1','flowJ2','workbenchStage','publishStage','flowJ5'].forEach(function(id){
+    setFlowState(id,'');
+  });
+
+  const activeCode=process.code||'J1';
+  const order=['J1','J2','J3','J4','J5'];
+  const ids={J1:'flowJ1',J2:'flowJ2',J3:'workbenchStage',J4:'publishStage',J5:'flowJ5'};
+  const activeIndex=order.indexOf(activeCode);
+
+  order.forEach(function(code,index){
+    if(index<activeIndex)setFlowState(ids[code],'done');
+    if(index===activeIndex)setFlowState(ids[code],'active');
+  });
+
+  const nextCode=activeIndex>=0&&activeIndex<order.length-1?order[activeIndex+1]:'完了';
+  document.getElementById('flowFoot').innerHTML=
+    '現在工程：'+publishEsc(activeCode+' '+(process.current||''))+
+    '<br>次工程：'+publishEsc(nextCode);
+}
+
+function renderPublishStage(){
+  if(!publishDashboard)return;
+  const stage=document.getElementById('publishStage');
+  const detail=document.getElementById('publishStageDetail');
+  const minimum=Number(publishDashboard.minimumCount||0);
+  const count=Number(publishDashboard.candidateCount||0);
+  const remain=Math.max(0,minimum-count);
+  detail.textContent=count+' / '+minimum+'件'+(remain?'（あと'+remain+'件）':'（公開可能）');
+  stage.classList.toggle('publish-ready',!!publishDashboard.canPublishByCount);
+}
+
+function openPublishModal(){
+  document.getElementById('publishModalBackdrop').classList.add('show');
+  document.getElementById('publishResult').className='publish-result';
+  document.getElementById('publishResult').textContent='';
+  if(!publishDashboard){
+    loadControlDashboard();
+  }else{
+    renderPublishModal();
+  }
+}
+
+function closePublishModal(){
+  document.getElementById('publishModalBackdrop').classList.remove('show');
+}
+
+function renderPublishModal(){
+  const d=publishDashboard||{};
+  const minimum=Number(d.minimumCount||0);
+  const count=Number(d.candidateCount||0);
+  const remain=Math.max(0,minimum-count);
+  const summary=document.getElementById('publishSummary');
+  summary.textContent=d.canPublishByCount
+    ?'公開候補 '+count+' 件が通常公開の条件を満たしています。'
+    :'公開候補 '+count+' / 最低 '+minimum+' 件。通常公開まであと '+remain+' 件です。';
+  summary.className='publish-summary '+(d.canPublishByCount?'ok':'');
+  document.getElementById('publishList').innerHTML=(d.candidates||[]).map(function(x){
+    return '<div class="publish-row"><strong>'+publishEsc(x.studioId)+'</strong><span>'+publishEsc(x.studioName)+'</span><span>'+publishEsc(x.area||'エリア未設定')+'</span></div>';
+  }).join('')||'<div class="publish-row"><span>公開候補はありません。</span></div>';
+  document.getElementById('publishPinSetup').style.display=d.pinConfigured?'none':'grid';
+  document.getElementById('publishControls').style.display=d.pinConfigured?'grid':'none';
+  document.getElementById('publishPinSetupButton').style.display=d.pinConfigured?'none':'';
+  document.getElementById('publishSaveMinimumButton').style.display=d.pinConfigured?'':'none';
+  document.getElementById('publishExecuteButton').style.display=d.pinConfigured?'':'none';
+  document.getElementById('publishExecuteButton').disabled=!d.canPublishByCount;
+  document.getElementById('publishMinimumCount').value=minimum;
+}
+
+function publishResult(message,kind){
+  const el=document.getElementById('publishResult');
+  el.className='publish-result '+kind;
+  el.textContent=message;
+}
+
+function setupPublishPin(){
+  const actor=document.getElementById('publishSetupActor').value.trim();
+  if(!actor){
+    publishResult('実行者名または運用IDを入力してください。','error');
+    return;
+  }
+  google.script.run
+    .withSuccessHandler(function(r){
+      publishResult(r.message,'ok');
+      loadControlDashboard();
+    })
+    .withFailureHandler(function(e){
+      publishResult(e&&e.message?e.message:String(e),'error');
+    })
+    .registerStanaviPublishPin({
+      actor:actor,
+      newPin:document.getElementById('publishNewPin').value,
+      confirmPin:document.getElementById('publishConfirmPin').value
+    });
+}
+
+function publishInput(){
+  return {
+    actor:document.getElementById('publishActor').value.trim(),
+    pin:document.getElementById('publishPin').value
+  };
+}
+
+function savePublishMinimum(){
+  const input=publishInput();
+  if(!input.actor||!input.pin){
+    publishResult('実行者名と公開用PINを入力してください。','error');
+    return;
+  }
+  input.minimumCount=Number(document.getElementById('publishMinimumCount').value);
+  google.script.run
+    .withSuccessHandler(function(){
+      publishResult('最低件数を保存しました。','ok');
+      loadControlDashboard();
+    })
+    .withFailureHandler(function(e){
+      publishResult(e&&e.message?e.message:String(e),'error');
+    })
+    .setStanaviPublishMinimumCount(input);
+}
+
+function executeNormalPublish(){
+  const input=publishInput();
+  if(!input.actor||!input.pin){
+    publishResult('実行者名と公開用PINを入力してください。','error');
+    return;
+  }
+  if(!window.confirm(Number(publishDashboard.candidateCount||0)+'件を公開DB_Aへ反映します。続けますか？'))return;
+  document.getElementById('publishExecuteButton').disabled=true;
+  google.script.run
+    .withSuccessHandler(function(r){
+      publishResult(r.message,'ok');
+      loadControlDashboard();
+    })
+    .withFailureHandler(function(e){
+      publishResult(e&&e.message?e.message:String(e),'error');
+      loadControlDashboard();
+    })
+    .publishStanaviNormalBatch(input);
+}
+
+document.getElementById('workbenchStage').addEventListener('click',openReviewWorkbench);document.getElementById('workbenchStage').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openReviewWorkbench()}});document.getElementById('publishStage').addEventListener('click',openPublishModal);document.getElementById('publishStage').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openPublishModal()}});document.getElementById('publishModalBackdrop').addEventListener('click',function(e){if(e.target===this)closePublishModal()});loadControlDashboard();
+</script>
+</body>
+</html>

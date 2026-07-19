@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スタナビ｜タグ選別</title>
+  <style>
+    :root{
+      --navy:#0d2d4f;--navy2:#173f69;--blue:#1769d2;--green:#168a4a;
+      --red:#c6424b;--ink:#16263a;--muted:#66758a;--line:#d8e0e9;
+      --soft:#f4f7fa;--selected:#eef6ff;--white:#fff;--shadow:0 12px 32px rgba(13,45,79,.18)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background:#f2f5f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;font-size:14px}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.42}
+    a{color:#1264c7;text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    .app{min-height:100vh}
+    .topbar{height:72px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 24px;position:sticky;top:0;z-index:20}
+    .menu-button{width:42px;height:42px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font-size:22px}
+    .title-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+    h1{font-size:28px;margin:0;white-space:nowrap}
+    .source-label{border:1px solid #c9d3df;background:#f7f9fb;border-radius:6px;padding:6px 10px;color:#435269;white-space:nowrap}
+    .count-badge{margin-left:auto;border:1px solid #c9d3df;border-radius:8px;background:#fff;padding:10px 16px;font-weight:700;white-space:nowrap}
+
+    .content{padding:22px 24px 40px;max-width:1800px;margin:0 auto}
+    .filters{display:grid;grid-template-columns:minmax(260px,1fr) 190px 190px auto;gap:12px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+    .field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:0 0 6px}
+    .field input,.field select{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;padding:0 12px;color:var(--ink)}
+    .field input:focus,.field select:focus{outline:3px solid rgba(23,105,210,.14);border-color:var(--blue)}
+    .filter-note{color:var(--muted);font-size:12px;text-align:right;padding-bottom:11px}
+
+    .table-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(13,45,79,.05)}
+    .table-scroll{overflow-x:auto}
+    table{width:100%;border-collapse:separate;border-spacing:0;min-width:1260px}
+    th{height:54px;background:#f7f9fb;color:#33445a;border-bottom:1px solid var(--line);border-right:1px solid #e5eaf0;padding:10px 12px;text-align:left;font-size:13px;white-space:nowrap}
+    th:first-child{width:56px;text-align:center}
+    th:nth-child(2){width:190px}
+    th:nth-child(3){width:105px}
+    th:nth-child(4){width:270px}
+    th:nth-child(5){width:230px}
+    th:nth-child(6){width:220px}
+    th:last-child{width:220px;border-right:0}
+    td{height:62px;border-bottom:1px solid #e4e9ef;border-right:1px solid #edf0f4;padding:10px 12px;vertical-align:middle;background:#fff}
+    td:last-child{border-right:0}
+    .candidate-row:hover td{background:#fafcff}
+    .candidate-row.selected td{background:var(--selected);border-bottom-color:#bfd7f4}
+    .check-cell{text-align:center}
+    .candidate-check{appearance:none;width:22px;height:22px;border:2px solid #b9c5d2;border-radius:5px;background:#fff;display:inline-grid;place-content:center;margin:0;cursor:pointer}
+    .candidate-check:checked{background:var(--blue);border-color:var(--blue)}
+    .candidate-check:checked::after{content:"✓";color:#fff;font-weight:800;font-size:16px;line-height:1}
+    .candidate-word{font-weight:800;font-size:15px}
+    .sub{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .url{word-break:break-all}
+    .tag-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:7px;padding:6px 9px;white-space:nowrap}
+    .tag-chip.none{color:var(--muted);border-style:dashed}
+    .classification-static{display:inline-block;padding:6px 9px;background:#eef2f6;border-radius:6px;color:#435269}
+
+    .detail-row td{padding:0;border-right:0;background:#f8fbff}
+    .inline-detail{border:2px solid #8bbcf0;border-radius:10px;margin:10px 14px 16px;padding:18px;background:#fff;box-shadow:0 6px 18px rgba(23,105,210,.08)}
+    .detail-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .detail-title{font-size:18px;font-weight:800}
+    .detail-count{background:#edf4fc;color:#315b88;border-radius:999px;padding:5px 10px;font-weight:700}
+    .detail-grid{display:grid;grid-template-columns:1.2fr 1.6fr 1.15fr 1.15fr;gap:12px;margin-bottom:14px}
+    .detail-box{border:1px solid var(--line);border-radius:8px;padding:12px;min-height:92px;background:#fff}
+    .detail-box h3{font-size:12px;color:var(--muted);margin:0 0 9px}
+    .detail-box p{margin:0;line-height:1.65}
+    .decision-area{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr) auto;gap:14px;align-items:end;border-top:1px solid var(--line);padding-top:14px}
+    .required{color:var(--red);font-size:11px;margin-left:4px}
+    .action-buttons{display:grid;grid-template-columns:120px 120px 160px 120px;gap:9px}
+    .action{height:44px;border-radius:7px;border:0;color:#fff;font-weight:800}
+    .new{background:var(--green)}.merge{background:var(--blue)}.keep{background:#e7ebf0;color:#33445a;border:1px solid #cbd5e1}.reject{background:var(--red)}
+    .field-message{font-size:11px;color:var(--muted);margin-top:5px;min-height:16px}
+    .field-message.error{color:var(--red)}
+
+    .empty{padding:64px 20px;text-align:center;color:var(--muted)}
+    .loading{padding:40px;text-align:center;color:var(--muted)}
+
+    .drawer-backdrop{position:fixed;inset:0;background:rgba(7,25,44,.35);z-index:40;opacity:0;pointer-events:none;transition:.18s}
+    .drawer-backdrop.show{opacity:1;pointer-events:auto}
+    .drawer{position:fixed;left:0;top:0;bottom:0;width:310px;background:var(--navy);color:#fff;z-index:41;transform:translateX(-100%);transition:.2s;box-shadow:var(--shadow);padding:24px}
+    .drawer.show{transform:translateX(0)}
+    .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .brand{font-size:24px;font-weight:800}
+    .drawer-close{width:38px;height:38px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;font-size:20px}
+    .drawer-nav{display:grid;gap:10px}
+    .nav-button{height:52px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;border-radius:8px;text-align:left;padding:0 16px;font-weight:700}
+    .nav-button:hover{background:rgba(255,255,255,.15)}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(7,25,44,.46);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(460px,100%);background:#fff;border-radius:13px;box-shadow:var(--shadow);padding:24px}
+    .modal h2{font-size:20px;margin:0 0 12px}
+    .modal p{line-height:1.7;margin:0 0 20px;color:#44536a}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px}
+    .modal-actions button{height:42px;padding:0 20px;border-radius:7px;font-weight:800}
+    .cancel{background:#fff;border:1px solid #cbd5e1;color:#33445a}
+    .confirm{border:0;color:#fff;background:var(--blue)}
+    .confirm.danger{background:var(--red)}
+
+    .toast{position:fixed;right:24px;bottom:24px;z-index:80;background:#173f69;color:#fff;border-radius:9px;padding:13px 17px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    @media(max-width:900px){
+      .topbar{padding:0 14px}.source-label{display:none}.content{padding:14px}.filters{grid-template-columns:1fr 1fr}.filter-note{text-align:left}
+      .detail-grid{grid-template-columns:1fr 1fr}.decision-area{grid-template-columns:1fr}.action-buttons{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="menu-button" type="button" aria-label="メニューを開く" onclick="openDrawer()">☰</button>
+      <div class="title-wrap">
+        <h1>タグ選別</h1>
+        <span class="source-label">WBタグ候補を直接読み込み</span>
+      </div>
+      <div class="count-badge" id="candidateCount">未登録 0件</div>
+    </header>
+
+    <main class="content">
+      <section class="filters" aria-label="絞り込み">
+        <div class="field">
+          <label for="wordFilter">未登録語を検索</label>
+          <input id="wordFilter" type="search" placeholder="例：キッチン、背景、撮影" oninput="render()">
+        </div>
+        <div class="field">
+          <label for="countFilter">出現件数</label>
+          <select id="countFilter" onchange="render()">
+            <option value="all">すべて</option>
+            <option value="2">2件以上</option>
+            <option value="5">5件以上</option>
+            <option value="10">10件以上</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="similarFilter">類似タグあり</label>
+          <select id="similarFilter" onchange="render()">
+            <option value="all">すべて</option>
+            <option value="yes">あり</option>
+            <option value="no">なし</option>
+          </select>
+        </div>
+        <div class="filter-note">候補語は変更せず、そのまま判定します。</div>
+      </section>
+
+      <section class="table-card" aria-live="polite">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th aria-label="選択"></th>
+                <th>未登録語 ↕</th>
+                <th>出現案件数 ↕</th>
+                <th>代表スタジオ</th>
+                <th>代表URL</th>
+                <th>類似登録済みタグ</th>
+                <th>分類</th>
+              </tr>
+            </thead>
+            <tbody id="candidateBody"><tr><td colspan="7" class="loading">候補を読み込んでいます…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer" aria-label="移動メニュー">
+    <div class="drawer-head"><div class="brand">スタナビ</div><button class="drawer-close" type="button" aria-label="閉じる" onclick="closeDrawer()">×</button></div>
+    <nav class="drawer-nav">
+      <button class="nav-button" type="button" onclick="navigateTo('control')">管理パネル</button>
+      <button class="nav-button" type="button" onclick="navigateTo('workbench')">審査ワークベンチ</button>
+      <button class="nav-button" type="button" onclick="navigateTo('dictionary')">タグ辞書</button>
+    </nav>
+  </aside>
+
+  <div class="modal-backdrop" id="confirmBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="cancel" type="button" onclick="closeConfirm()">キャンセル</button>
+        <button class="confirm" id="confirmButton" type="button" onclick="runConfirmedAction()">実行する</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CLASSIFICATIONS=['基礎設備','撮影・通信設備','部屋・撮影セット','屋外・建物スペース','固定家具・特徴物','撮影・利用目的','その他'];
+    const MOCK_CANDIDATES=[
+      {candidateKey:'キッチンスタジオ',word:'キッチンスタジオ',count:4,studioName:'東麻布レミューキッチンスタジオ',recordIds:['WR000010','WR000011','WR000012','WR000013'],url:'https://example.jp/kitchen',originalExpression:'アイランドキッチンが2台横並び',officialBasis:'公式ページにアイランドキッチン2台の明示がある',similarTags:[{tagId:'TG00008',name:'キッチン',classification:'基礎設備',score:92}]},
+      {candidateKey:'俯瞰撮影可',word:'俯瞰撮影可',count:2,studioName:'六本木スタジオ 4.STUDIO',recordIds:['WR000005','WR000006'],url:'https://example.jp/roppongi4',originalExpression:'フカン撮影可',officialBasis:'公式ページに俯瞰撮影可の明示があるため',similarTags:[]},
+      {candidateKey:'白壁',word:'白壁',count:1,studioName:'saut studio',recordIds:['WR000001'],url:'https://example.jp/saut',originalExpression:'白壁・ヘリンボーン床',officialBasis:'公式ページに白壁の明示があるため',similarTags:[{tagId:'TG00002',name:'白ホリ',classification:'部屋・撮影セット',score:64}]},
+      {candidateKey:'駅徒歩5分',word:'駅徒歩5分',count:1,studioName:'saut studio',recordIds:['WR000001'],url:'https://example.jp/access',originalExpression:'外苑前駅 1a出口より徒歩5分',officialBasis:'公式アクセスページに徒歩5分と記載されている',similarTags:[]},
+      {candidateKey:'ヴィンテージ家具',word:'ヴィンテージ家具',count:1,studioName:'saut studio',recordIds:['WR000001'],url:'https://example.jp/saut',originalExpression:'ヴィンテージアイテムからセレクトした家具、小物',officialBasis:'公式ページにヴィンテージ家具の明示があるため',similarTags:[]},
+      {candidateKey:'車撮影可',word:'車撮影可',count:1,studioName:'六本木スタジオ 1.STUDIO',recordIds:['WR000002'],url:'https://example.jp/roppongi1',originalExpression:'車撮影可',officialBasis:'公式ページに車撮影可の明示があるため',similarTags:[]}
+    ];
+    const MOCK_REGISTERED_TAGS=[
+      {tagId:'TG00001',name:'自然光',classification:'基礎設備'},
+      {tagId:'TG00002',name:'白ホリ',classification:'部屋・撮影セット'},
+      {tagId:'TG00003',name:'遮光',classification:'撮影・通信設備'},
+      {tagId:'TG00008',name:'キッチン',classification:'基礎設備'}
+    ];
+    const state={candidates:[],registeredTags:[],selectedKey:'',classifications:{},mergeTargets:{},pendingAction:null,navigationUrls:{}};
+
+    document.addEventListener('DOMContentLoaded',loadPageData);
+
+    function loadPageData(){
+      if(window.google&&google.script&&google.script.run){
+        google.script.run.withSuccessHandler(function(result){
+          if(!result||!result.ok){showToast(result&&result.message||'候補を読み込めませんでした。');useMock();return;}
+          state.candidates=result.candidates||[];state.registeredTags=result.registeredTags||[];state.navigationUrls=result.navigationUrls||{};render();
+        }).withFailureHandler(function(error){showToast(error&&error.message||String(error));useMock();}).getStanaviTagSelectionPageData();
+      }else useMock();
+    }
+    function useMock(){state.candidates=MOCK_CANDIDATES;state.registeredTags=MOCK_REGISTERED_TAGS;render();}
+
+    function normalized(value){return String(value||'').trim().toLowerCase();}
+    function filteredCandidates(){
+      const q=normalized(document.getElementById('wordFilter').value);
+      const min=document.getElementById('countFilter').value;
+      const similar=document.getElementById('similarFilter').value;
+      return state.candidates.filter(function(item){
+        if(q&&!normalized(item.word).includes(q)&&!normalized(item.studioName).includes(q))return false;
+        if(min!=='all'&&Number(item.count||0)<Number(min))return false;
+        const has=Array.isArray(item.similarTags)&&item.similarTags.length>0;
+        if(similar==='yes'&&!has)return false;if(similar==='no'&&has)return false;
+        return true;
+      });
+    }
+    function render(){
+      const rows=filteredCandidates();
+      document.getElementById('candidateCount').textContent='未登録 '+state.candidates.length+'件';
+      const body=document.getElementById('candidateBody');
+      if(!rows.length){body.innerHTML='<tr><td colspan="7" class="empty">条件に一致する未登録語はありません。</td></tr>';return;}
+      body.innerHTML=rows.map(function(item){
+        const selected=item.candidateKey===state.selectedKey;
+        return candidateRowHtml(item,selected)+(selected?detailRowHtml(item):'');
+      }).join('');
+    }
+    function candidateRowHtml(item,selected){
+      const similar=item.similarTags&&item.similarTags[0];
+      const classification=state.classifications[item.candidateKey]||'';
+      return '<tr class="candidate-row '+(selected?'selected':'')+'" data-key="'+esc(item.candidateKey)+'">'+
+        '<td class="check-cell"><input class="candidate-check" type="checkbox" aria-label="'+esc(item.word)+'を選択" '+(selected?'checked':'')+' onchange="selectCandidate(\''+escJs(item.candidateKey)+'\')"></td>'+
+        '<td><span class="candidate-word">'+esc(item.word)+'</span><span class="sub">候補語は変更できません</span></td>'+
+        '<td><strong>'+Number(item.count||0)+'件</strong></td>'+
+        '<td>'+esc(item.studioName||'名称未確認')+'</td>'+
+        '<td>'+(item.url?'<a class="url" href="'+escAttr(item.url)+'" target="_blank" rel="noopener">'+esc(item.url)+'</a>':'<span class="sub">URL未確認</span>')+'</td>'+
+        '<td>'+(similar?'<span class="tag-chip">'+esc(similar.tagId)+' '+esc(similar.name)+'</span>':'<span class="tag-chip none">類似なし</span>')+'</td>'+
+        '<td>'+(classification?'<span class="classification-static">'+esc(classification)+'</span>':'<span class="sub">未選択</span>')+'</td></tr>';
+    }
+    function detailRowHtml(item){
+      const classification=state.classifications[item.candidateKey]||'';
+      const selectedTarget=state.mergeTargets[item.candidateKey]||'';
+      const similar=item.similarTags||[];
+      const similarIds=new Set(similar.map(function(tag){return tag.tagId;}));
+      const otherRegistered=(state.registeredTags||[]).filter(function(tag){return !similarIds.has(tag.tagId);});
+      const options=['<option value="">分類を選択してください</option>'].concat(CLASSIFICATIONS.map(function(value){return '<option value="'+escAttr(value)+'" '+(classification===value?'selected':'')+'>'+esc(value)+'</option>';})).join('');
+      const similarOptions=similar.map(function(tag){return '<option value="'+escAttr(tag.tagId)+'" '+(selectedTarget===tag.tagId?'selected':'')+'>類似：'+esc(tag.tagId+' '+tag.name)+'</option>';});
+      const otherOptions=otherRegistered.map(function(tag){return '<option value="'+escAttr(tag.tagId)+'" '+(selectedTarget===tag.tagId?'selected':'')+'>'+esc(tag.tagId+' '+tag.name)+'</option>';});
+      const mergeOptions=['<option value="">統合先タグを選択してください</option>'].concat(similarOptions,otherOptions).join('');
+      return '<tr class="detail-row"><td colspan="7"><div class="inline-detail">'+
+        '<div class="detail-head"><div class="detail-title">選択中：'+esc(item.word)+'</div><span class="detail-count">'+Number(item.count||0)+'件</span></div>'+
+        '<div class="detail-grid">'+
+          detailBox('元の表現',item.originalExpression||'元の表現は保存されていません。')+
+          detailBox('公式根拠',item.officialBasis||'公式根拠は保存されていません。')+
+          '<div class="detail-box"><h3>代表URL</h3><p>'+(item.url?'<a href="'+escAttr(item.url)+'" target="_blank" rel="noopener">'+esc(item.url)+'</a>':'URL未確認')+'</p></div>'+
+          '<div class="detail-box"><h3>対象案件</h3><p>'+esc((item.recordIds||[]).join(' / ')||'案件ID未確認')+'</p></div>'+
+        '</div>'+
+        '<div class="decision-area">'+
+          '<div class="field"><label for="classificationSelect">新規登録時の分類<span class="required">必須</span></label><select id="classificationSelect" onchange="setClassification(\''+escJs(item.candidateKey)+'\',this.value)">'+options+'</select><div class="field-message '+(!classification?'error':'')+'">'+(!classification?'分類を選ぶと「新規」が押せます。':'新規登録する分類：'+esc(classification))+'</div></div>'+
+          '<div class="field"><label for="mergeTargetSelect">既存タグへの統合先</label><select id="mergeTargetSelect" onchange="setMergeTarget(\''+escJs(item.candidateKey)+'\',this.value)" '+(!state.registeredTags.length?'disabled':'')+'>'+mergeOptions+'</select><div class="field-message">'+(similar.length?'類似候補を先頭に表示しています。統合すると同義語として残します。':'登録済みタグから統合先を選べます。')+'</div></div>'+
+          '<div class="action-buttons">'+
+            '<button class="action new" type="button" '+(!classification?'disabled':'')+' onclick="prepareAction(\'new\')">新規</button>'+
+            '<button class="action merge" type="button" '+(!selectedTarget?'disabled':'')+' onclick="prepareAction(\'merge\')">統合</button>'+
+            '<button class="action keep" type="button" onclick="leaveUnregistered()">未登録のまま</button>'+
+            '<button class="action reject" type="button" onclick="prepareAction(\'reject\')">不採用</button>'+
+          '</div>'+
+        '</div></div></td></tr>';
+    }
+    function detailBox(title,text){return '<div class="detail-box"><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p></div>';}
+    function selectCandidate(key){state.selectedKey=state.selectedKey===key?'':key;render();if(state.selectedKey)setTimeout(scrollSelectedIntoView,0);}
+    function scrollSelectedIntoView(){const row=document.querySelector('.candidate-row.selected');if(row)row.scrollIntoView({block:'nearest',behavior:'smooth'});}
+    function setClassification(key,value){state.classifications[key]=value;render();}
+    function setMergeTarget(key,value){state.mergeTargets[key]=value;render();}
+    function selectedCandidate(){return state.candidates.find(function(item){return item.candidateKey===state.selectedKey;});}
+
+    function prepareAction(action){
+      const item=selectedCandidate();if(!item)return;
+      const classification=state.classifications[item.candidateKey]||'';
+      const tagId=state.mergeTargets[item.candidateKey]||'';
+      if(action==='new'&&!classification){showToast('分類を選択してください。');return;}
+      if(action==='merge'&&!tagId){showToast('統合先タグを選択してください。');return;}
+      const copy={
+        new:{title:'新規タグとして登録しますか？',text:'「'+item.word+'」を、分類「'+classification+'」で登録します。',button:'登録する',danger:false},
+        merge:{title:'既存タグへ統合しますか？',text:'「'+item.word+'」を '+tagId+' の同義語として登録します。',button:'統合する',danger:false},
+        reject:{title:'不採用として除外しますか？',text:'「'+item.word+'」は今後の選別一覧に表示されません。',button:'不採用にする',danger:true}
+      }[action];
+      state.pendingAction={action:action,candidateKey:item.candidateKey,classification:classification,tagId:tagId};
+      document.getElementById('confirmTitle').textContent=copy.title;document.getElementById('confirmText').textContent=copy.text;
+      const button=document.getElementById('confirmButton');button.textContent=copy.button;button.classList.toggle('danger',copy.danger);
+      document.getElementById('confirmBackdrop').classList.add('show');
+    }
+    function closeConfirm(){state.pendingAction=null;document.getElementById('confirmBackdrop').classList.remove('show');}
+    function runConfirmedAction(){
+      const payload=state.pendingAction;if(!payload)return;document.getElementById('confirmButton').disabled=true;
+      if(window.google&&google.script&&google.script.run){
+        google.script.run.withSuccessHandler(function(result){document.getElementById('confirmButton').disabled=false;if(!result||!result.ok){showToast(result&&result.message||'処理できませんでした。');return;}closeConfirm();showToast(result.message||'処理しました。');loadPageData();}).withFailureHandler(function(error){document.getElementById('confirmButton').disabled=false;showToast(error&&error.message||String(error));}).processStanaviTagSelection(payload);
+      }else{
+        const item=selectedCandidate();state.candidates=state.candidates.filter(function(row){return row.candidateKey!==item.candidateKey;});closeConfirm();state.selectedKey='';showToast('画面サンプル：'+item.word+' を処理しました。');render();
+      }
+    }
+    function leaveUnregistered(){const item=selectedCandidate();state.selectedKey='';render();showToast('「'+(item?item.word:'候補')+'」は未登録のままです。');}
+
+    function openDrawer(){document.getElementById('drawer').classList.add('show');document.getElementById('drawerBackdrop').classList.add('show');}
+    function closeDrawer(){document.getElementById('drawer').classList.remove('show');document.getElementById('drawerBackdrop').classList.remove('show');}
+    function navigateTo(target){
+      closeDrawer();
+      if(window.google&&google.script&&google.script.run){google.script.run.withSuccessHandler(function(result){if(result&&result.ok&&result.url)window.top.location.href=result.url;else showToast(result&&result.message||'移動先を確認できませんでした。');}).withFailureHandler(function(error){showToast(error&&error.message||String(error));}).getStanaviTagSelectionNavigation(target);}
+      else showToast('画面サンプル：'+({control:'管理パネル',workbench:'審査ワークベンチ',dictionary:'タグ辞書'}[target]||target)+'へ移動します。');
+    }
+    function showToast(message){const toast=document.getElementById('toast');toast.textContent=message;toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(function(){toast.classList.remove('show');},2600);}
+    function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+    function escAttr(value){return esc(value);}
+    function escJs(value){return String(value==null?'':value).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ');}
+  </script>
+</body>
+</html>

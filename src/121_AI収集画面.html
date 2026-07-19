@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>スタナビ AI収集</title>
+  <style>
+    :root{--navy:#0b1f3a;--blue:#315fe1;--bg:#e8eef5;--line:#cbd7e6;--text:#162339;--muted:#64748b;--ok:#137a4c;--warn:#b7791f;--danger:#b42318}*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#eef3f9,#d9e4ef);font-family:Inter,"Noto Sans JP","Segoe UI",sans-serif;color:var(--text)}.wrap{width:min(1000px,calc(100% - 32px));margin:48px auto}.head{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}.head-actions{display:flex;align-items:center;gap:9px}.brand{font-size:13px;font-weight:800;letter-spacing:.12em;color:#53657e}.status{font-size:11px;font-weight:800;color:var(--ok);background:#e2f5eb;padding:7px 10px;border-radius:999px}.back{min-height:34px;padding:0 12px;border:1px solid #b9c9dd;border-radius:8px;background:#fff;color:#223b60;font-size:12px;font-weight:800;box-shadow:none}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 55px #21395a22;overflow:hidden}.hero{padding:42px;background:linear-gradient(135deg,#10294d,#173d72);color:#fff}.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:800;color:#aac5f7}.hero h1{font-size:30px;margin:10px 0}.hero p{font-size:14px;line-height:1.8;color:#d4e1f5;margin:0}.form{padding:28px}.label{font-size:13px;font-weight:800;display:block;margin-bottom:9px}.mode-row{display:grid;grid-template-columns:220px 1fr;gap:10px;margin-bottom:18px}.mode-row select{height:46px;border:1px solid #b7c6da;border-radius:10px;padding:0 12px;background:#fff;color:var(--text)}.command{display:flex;gap:10px}.command input{height:56px;flex:1;border:1px solid #b7c6da;border-radius:10px;padding:0 17px;font-size:18px;color:var(--text);outline:0}.command input:focus{border-color:var(--blue);box-shadow:0 0 0 4px #315fe11c}button{border:0;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;padding:0 19px;min-height:48px}.primary{background:var(--blue);color:#fff;box-shadow:0 7px 16px #315fe13d}.secondary{background:#eaf0f8;color:#223b60}.danger{background:#b42318;color:#fff}button:disabled{background:#d7dee8;color:#7b8798;box-shadow:none;cursor:not-allowed;opacity:.8}.note{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0 0}.box{margin-top:24px;border-top:1px solid #e1e8f0;padding-top:24px}.box[hidden]{display:none}.meta{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px}.pill{font-size:12px;font-weight:750;background:#edf3fb;border:1px solid #d6e2f0;border-radius:999px;padding:7px 10px}.prompt,textarea{width:100%;border:1px solid #c7d4e3;border-radius:10px;background:#f8fafc;color:#24364e;font:12px/1.65 Consolas,"Noto Sans JP",monospace;padding:14px;resize:vertical}.prompt{height:250px;white-space:pre-wrap;overflow:auto}.json{height:285px;background:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.result{margin-top:14px;border-radius:10px;padding:13px 14px;font-size:13px;line-height:1.7;white-space:pre-wrap}.info{background:#edf4ff;color:#224b82}.success{background:#e6f7ed;color:#12613e}.error{background:#fff0ef;color:#9b1c1c}.busy{opacity:.65;pointer-events:none}@media(max-width:640px){.wrap{width:min(100% - 20px,1000px);margin:18px auto}.hero{padding:28px 22px}.hero h1{font-size:25px}.form{padding:22px}.mode-row{grid-template-columns:1fr}.command{display:block}.command button{width:100%;margin-top:10px}.head{margin-bottom:10px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="head"><div class="brand">STANAVI / AI COLLECTION</div><div class="head-actions"><div class="status">NEW COLLECTION</div><button class="back" type="button" onclick="returnToControlCenter()">管理パネルへ</button></div></header>
+    <section class="panel">
+      <div class="hero"><div class="eyebrow">COLLECTION COMMAND</div><h1>新規スタジオを収集する</h1><p>エリアを入力すると、保管庫の既存スタジオを除外したモデル非依存の収集プロンプトを作成します。</p></div>
+      <div class="form">
+        <label class="label" for="mode">収集モード</label>
+        <div class="mode-row"><select id="mode"><option value="new">新規収集</option><option value="update">既存案件更新</option></select><select id="existing" hidden><option value="">更新対象を選択してください</option></select></div>
+        <label class="label" for="area">対象エリア</label>
+        <div class="command"><input id="area" type="text" placeholder="例：渋谷区" autocomplete="off"><button class="primary" id="build" type="button">収集プロンプトを作成</button></div>
+        <p class="note">ChatGPT系・Gemini等で同じプロンプトを利用できます。検索・閲覧機能を利用できない場合は推測せず、検索不能として返す仕様です。</p>
+        <section class="box" id="promptBox" hidden>
+          <div class="meta"><span class="pill" id="areaPill"></span><span class="pill" id="countPill"></span></div>
+          <div class="prompt" id="prompt"></div>
+          <div class="actions"><button class="secondary" id="copy" type="button">プロンプトをコピー</button></div>
+        </section>
+        <section class="box" id="jsonBox" hidden>
+          <label class="label" for="json">AI返却JSON</label>
+          <textarea class="json" id="json" placeholder="AIが返したJSONだけを貼り付けてください"></textarea>
+          <div class="actions"><button class="secondary" id="validate" type="button">JSONを検証</button><button class="primary" id="save" type="button" disabled>保管庫へ保存</button></div>
+        </section>
+        <div id="result" hidden></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const $=id=>document.getElementById(id);let valid=false;let updateRecords=[];
+    function returnToControlCenter(){google.script.run.withSuccessHandler(url=>{if(!url){setResult('管理パネルのURLを取得できませんでした。','error');return}window.top.location.href=url+(url.indexOf('?')>=0?'&':'?')+'page=control'}).withFailureHandler(e=>setResult('管理パネルを開けませんでした。'+(e.message||String(e)),'error')).getStanaviWebAppUrlForNavigation()}
+    function setResult(text,type){const e=$('result');e.hidden=false;e.className='result '+type;e.textContent=text}
+    function setBusy(on){document.querySelector('.form').classList.toggle('busy',on)}
+    function escapeHtml(value){return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
+    function resetCollectionInput(){valid=false;$('save').disabled=true;$('promptBox').hidden=true;$('jsonBox').hidden=true;$('json').value=''}
+    function loadExistingUpdateList(){setBusy(true);google.script.run.withSuccessHandler(r=>{setBusy(false);updateRecords=r.records||[];$('existing').innerHTML='<option value="">更新対象を選択してください</option>'+updateRecords.map(x=>'<option value="'+escapeHtml(x.recordId)+'">'+escapeHtml(x.studioName)+'｜'+escapeHtml(x.recordId)+'｜未確認 '+Number(x.unconfirmedCount||0)+'</option>').join('')}).withFailureHandler(e=>{setBusy(false);setResult(e.message||String(e),'error')}).getStanaviExistingCollectionUpdateList()}
+    $('mode').onchange=()=>{const updating=$('mode').value==='update';$('existing').hidden=!updating;$('area').disabled=updating;document.querySelector('.hero h1').textContent=updating?'既存案件を再調査する':'新規スタジオを収集する';document.querySelector('.status').textContent=updating?'EXISTING UPDATE':'NEW COLLECTION';resetCollectionInput();if(updating)loadExistingUpdateList()};
+    $('build').onclick=()=>{setBusy(true);const updating=$('mode').value==='update';const runner=google.script.run.withSuccessHandler(r=>{setBusy(false);$('prompt').textContent=r.prompt;$('areaPill').textContent=updating?'更新対象：'+r.studioName:'対象：'+r.targetArea;$('countPill').textContent=updating?'WBレコード：'+r.recordId:'保管済み除外：'+r.existingCount+'件';$('promptBox').hidden=false;$('jsonBox').hidden=false;setResult('プロンプトを作成しました。コピーしてAIへ貼り付け、返却JSONを下へ貼り付けてください。','info')}).withFailureHandler(e=>{setBusy(false);setResult(e.message||String(e),'error')});if(updating)runner.buildStanaviExistingCollectionPrompt($('existing').value);else runner.buildStanaviNewCollectionPrompt($('area').value)};
+    $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').textContent);setResult('プロンプトをコピーしました。','success')}catch(e){setResult('コピーできませんでした。プロンプト欄を選択してコピーしてください。','error')}};
+    $('validate').onclick=()=>{setBusy(true);valid=false;$('save').disabled=true;google.script.run.withSuccessHandler(r=>{setBusy(false);valid=!!r.saveAllowed;$('save').disabled=!valid;const s=r.summary||{};const heading=!r.ok?'検証エラーがあります。':valid?'検証に通りました。':'形式は正常ですが、保存対象候補がありません。';setResult(heading+'\n対象：'+(s.targetArea||'')+' / 件数：'+(s.studioCount||0)+' / 情報源：'+(s.sourceCount||0)+(r.errors&&r.errors.length?'\n'+r.errors.join('\n'):'')+(r.warnings&&r.warnings.length?'\n警告：'+r.warnings.join('\n'):''),!r.ok?'error':valid?'success':'info')}).withFailureHandler(e=>{setBusy(false);setResult(e.message||String(e),'error')}).validateStanaviCollectionJson($('json').value)};
+    $('save').onclick=()=>{if(!valid)return;const updating=$('mode').value==='update';const message=updating?'選択した既存案件へ、空欄・未確認の補完と差異アラート追加を行います。よろしいですか？':'検証済みJSONを新規案件として保存します。よろしいですか？';if(!confirm(message))return;setBusy(true);const runner=google.script.run.withSuccessHandler(r=>{setBusy(false);valid=false;$('save').disabled=true;setResult((r.message||'保存しました。')+'\nアクセス：'+(r.accessCount||0)+'件 / 料金：'+(r.priceCount||0)+'件 / タグ：'+(r.tagCount||0)+'件'+(updating?'\n基本補完：'+(r.basicFilledCount||0)+'項目 / 差異：'+(r.differenceCount||0)+'件':'\n重複除外：'+(r.excludedCount||0)+'件'),'success');$('json').value=''}).withFailureHandler(e=>{setBusy(false);setResult(e.message||String(e),'error')});if(updating)runner.importStanaviCollectionJsonForExisting($('existing').value,$('json').value);else runner.importStanaviCollectionJsonAll($('json').value)};
+  </script>
+</body>
+</html>

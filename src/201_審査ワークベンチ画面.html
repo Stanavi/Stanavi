@@ -1,0 +1,2899 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <title>スタナビ 審査ワークベンチ</title>
+  <style>
+    :root{
+      --navy:#0B1F3A;
+      --navy2:#173A63;
+      --bg:#C9D6E3;
+      --panel:#F4F7FA;
+      --line:#AABACB;
+      --line2:#C9D4DF;
+      --text:#172033;
+      --muted:#66758A;
+      --soft:#F7F9FC;
+      --blueSoft:#EAF1F8;
+      --warn:#9A5B00;
+      --warnBg:#FFF7E2;
+      --danger:#A61B1B;
+      --dangerBg:#FFF0F0;
+      --ok:#0B725B;
+      --okBg:#EAF9F4;
+      --shadow:0 8px 24px rgba(11,31,58,.08);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+      font-size:13px;
+      min-width:780px;
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-rows:auto 1fr;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:var(--panel);
+      border-bottom:1px solid var(--line);
+      box-shadow:0 4px 14px rgba(11,31,58,.07);
+    }
+
+    .top-main{
+      height:62px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:0 20px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:320px;
+    }
+
+    .brand-mark{
+      width:34px;
+      height:34px;
+      border-radius:8px;
+      display:grid;
+      place-items:center;
+      background:var(--navy);
+      color:#fff;
+      font-weight:900;
+      letter-spacing:.04em;
+    }
+
+    .brand h1{
+      margin:0;
+      color:var(--navy);
+      font-size:18px;
+      line-height:1.2;
+    }
+
+    .brand small{
+      display:block;
+      margin-top:3px;
+      color:var(--muted);
+      font-size:11px;
+    }
+
+    .top-status{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      flex:1;
+      min-width:0;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      min-height:30px;
+      padding:0 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:#fff;
+      color:#30445B;
+      white-space:nowrap;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .pill.warn{border-color:#E6BD74;background:var(--warnBg);color:#754700}
+    .pill.danger{border-color:#F1B6B6;background:var(--dangerBg);color:var(--danger)}
+    .pill.ok{border-color:#9DD8C8;background:var(--okBg);color:var(--ok)}
+
+    .top-actions{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      min-width:470px;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      min-height:36px;
+      border:1px solid transparent;
+      border-radius:7px;
+      padding:0 14px;
+      font-weight:800;
+      background:var(--navy);
+      color:#fff;
+    }
+
+    .btn:hover{filter:brightness(1.04)}
+    .btn.secondary{background:#fff;color:var(--navy);border-color:var(--line)}
+    .btn.soft{background:var(--blueSoft);color:var(--navy);border-color:#C4D4E4}
+    .btn.warn{background:#8A5200}
+    .btn.danger{background:#9C1D1D}
+    .btn.small{min-height:30px;padding:0 10px;font-size:12px}
+
+    .messagebar{
+      min-height:34px;
+      padding:7px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      border-top:1px solid var(--line2);
+      background:#F9FBFD;
+      color:var(--muted);
+    }
+
+    .messagebar strong{color:var(--navy)}
+    .messagebar .path{white-space:nowrap}
+
+    .workspace{
+      display:grid;
+      grid-template-columns:258px minmax(720px,1fr) 390px;
+      gap:12px;
+      padding:12px;
+      height:calc(100vh - 97px);
+      min-height:650px;
+    }
+
+    .column{
+      min-height:0;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:10px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .column-head{
+      height:48px;
+      padding:0 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--line);
+      background:#FBFCFE;
+    }
+
+    .column-head h2{
+      margin:0;
+      color:var(--navy);
+      font-size:14px;
+    }
+
+    .column-body{
+      height:calc(100% - 48px);
+      overflow:auto;
+    }
+
+    /* 左カラム */
+    .filter-row{
+      padding:10px;
+      border-bottom:1px solid var(--line2);
+      background:#fff;
+    }
+
+    .filter-row input,
+    .filter-row select{
+      width:100%;
+      min-height:34px;
+      padding:7px 9px;
+      border:1px solid var(--line);
+      border-radius:6px;
+      background:#fff;
+      color:var(--text);
+    }
+
+    .filter-row .two{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:7px;
+      margin-top:7px;
+    }
+
+    .case-list{padding:8px}
+
+    .case{
+      width:100%;
+      text-align:left;
+      padding:10px;
+      margin:0 0 7px;
+      border:1px solid var(--line2);
+      border-radius:8px;
+      background:#fff;
+      color:var(--text);
+    }
+
+    .case:hover{border-color:#9EB4CA;background:#F8FBFE}
+    .case.active{
+      border-color:var(--navy2);
+      background:#EEF4FA;
+      box-shadow:inset 3px 0 0 var(--navy);
+    }
+
+    .case-top{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      margin-bottom:5px;
+    }
+
+    .case-name{
+      font-size:13px;
+      font-weight:900;
+      line-height:1.35;
+    }
+
+    .case-no{
+      color:var(--muted);
+      font-size:11px;
+      white-space:nowrap;
+    }
+
+    .case-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:5px;
+    }
+
+    .mini{
+      padding:3px 6px;
+      border-radius:999px;
+      background:#EDF2F7;
+      color:#526276;
+      font-size:10px;
+      font-weight:800;
+    }
+
+    .mini.warn{background:var(--warnBg);color:var(--warn)}
+    .mini.danger{background:var(--dangerBg);color:var(--danger)}
+    .mini.ok{background:var(--okBg);color:var(--ok)}
+
+    /* 中央カラム */
+    .tabs{
+      display:flex;
+      align-items:flex-end;
+      gap:2px;
+      height:48px;
+      padding:0 10px;
+      border-bottom:1px solid var(--line);
+      background:#FBFCFE;
+      overflow:hidden;
+    }
+
+    .tab{
+      height:38px;
+      padding:0 13px;
+      border:0;
+      border-bottom:3px solid transparent;
+      background:transparent;
+      color:#5C6D82;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .tab:hover{background:#F1F5F9}
+    .tab.active{color:var(--navy);border-bottom-color:var(--navy);background:#fff}
+
+    .editor-body{
+      height:calc(100% - 48px);
+      overflow:auto;
+      padding:14px;
+    }
+
+    .section{
+      margin:0 0 14px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:#fff;
+      overflow:hidden;
+    }
+
+    .section-head{
+      min-height:42px;
+      padding:0 13px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background:#F8FAFC;
+      border-bottom:1px solid var(--line2);
+    }
+
+    .section-head h3{
+      margin:0;
+      color:#233A54;
+      font-size:13px;
+    }
+
+    .section-note{
+      color:var(--muted);
+      font-size:11px;
+    }
+
+    .section-body{padding:13px}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(12,minmax(0,1fr));
+      gap:11px 12px;
+    }
+
+    .field{grid-column:span 3}
+    .field.span4{grid-column:span 4}
+    .field.span6{grid-column:span 6}
+    .field.span8{grid-column:span 8}
+    .field.span9{grid-column:span 9}
+    .field.full{grid-column:1 / -1}
+
+    label{
+      display:block;
+      margin:0 0 5px;
+      color:#42556B;
+      font-size:11px;
+      font-weight:900;
+    }
+
+    .required::after{content:" *";color:var(--danger)}
+
+    input,select,textarea{
+      width:100%;
+      min-height:35px;
+      border:1px solid #B8C6D5;
+      border-radius:6px;
+      background:#FFFFFF;
+      color:var(--text);
+      padding:8px 9px;
+    }
+
+    textarea{min-height:76px;resize:vertical;line-height:1.5}
+    input:focus,select:focus,textarea:focus{
+      outline:2px solid rgba(23,58,99,.15);
+      border-color:#6684A4;
+      background:#fff;
+    }
+
+    .input-with-status{
+      display:grid;
+      grid-template-columns:1fr 84px;
+      gap:6px;
+    }
+
+    .status-select{font-size:11px;font-weight:800}
+
+    .equipment-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:9px;
+    }
+
+    .equipment-item{
+      border:1px solid var(--line2);
+      border-radius:7px;
+      padding:9px;
+      background:#FBFCFE;
+    }
+
+    .equipment-item .name{
+      display:block;
+      margin-bottom:6px;
+      color:#30455D;
+      font-weight:900;
+      font-size:11px;
+    }
+
+    .equipment-item select{min-height:32px;padding:6px 7px}
+
+    .data-table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      border:1px solid var(--line);
+      border-radius:7px;
+      overflow:visible;
+    }
+
+    .data-table th,
+    .data-table td{
+      border-right:1px solid var(--line2);
+      border-bottom:1px solid var(--line2);
+      padding:7px;
+      vertical-align:top;
+      background:#fff;
+    }
+
+    .data-table th{
+      background:#F1F5F9;
+      color:#40546A;
+      text-align:left;
+      font-size:11px;
+      white-space:nowrap;
+    }
+
+    .data-table tr:last-child td{border-bottom:0}
+    .data-table th:last-child,.data-table td:last-child{border-right:0}
+    .data-table input,.data-table select,.data-table textarea{min-height:31px;padding:6px 7px;font-size:12px}
+    .data-table textarea{min-height:54px}
+    .data-table tr.review-unconfirmed{background:#fff9df}
+    .data-table tr.review-recheck{background:#fff0f0}
+    .data-table .review-content{min-width:280px}
+    .data-table .review-action{min-width:112px;white-space:nowrap}
+
+    .row-actions{
+      display:flex;
+      gap:6px;
+      margin-top:9px;
+    }
+
+    .tag-wrap{
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      min-height:32px;
+      padding:0 9px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:#fff;
+      color:#344A62;
+      font-weight:800;
+    }
+
+    .tag input{width:auto;min-height:auto}
+
+    .tag-workbench-toolbar{
+      display:grid;
+      grid-template-columns:minmax(220px,1fr) auto;
+      gap:8px;
+      align-items:end;
+    }
+
+    .tag-search-results{
+      display:grid;
+      gap:6px;
+      margin-top:10px;
+    }
+
+    .tag-search-result{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:8px 10px;
+      border:1px solid var(--line2);
+      border-radius:8px;
+      background:#fff;
+    }
+
+    .tag-search-result-main{min-width:0}
+    .tag-search-result-name{font-weight:800}
+    .tag-search-result-meta{margin-top:2px;color:var(--muted);font-size:11px}
+
+    .tag-state-group{
+      padding:13px 0;
+      border-top:1px solid var(--line2);
+    }
+
+    .tag-state-group:first-child{border-top:0;padding-top:0}
+
+    .tag-state-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:9px;
+    }
+
+    .tag-state-title{font-weight:900;color:#263B52}
+
+    button.tag{
+      cursor:pointer;
+      font:inherit;
+    }
+
+    button.tag:hover{border-color:var(--navy2);background:var(--blueSoft)}
+    button.tag.selected{outline:2px solid var(--navy2);outline-offset:1px}
+    button.tag.adopted{border-color:#73B9A5;background:var(--okBg);color:var(--ok)}
+    button.tag.held{border-color:#E6BD74;background:var(--warnBg);color:#754700}
+    button.tag.rejected{color:var(--muted);background:#F1F4F7}
+
+    .tag-source{
+      font-size:10px;
+      font-weight:800;
+      color:var(--muted);
+    }
+
+    .tag-detail{
+      margin-top:12px;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:var(--soft);
+    }
+
+    .tag-detail.hidden{display:none}
+    .tag-detail-title{font-weight:900;font-size:14px}
+    .tag-detail-grid{
+      display:grid;
+      grid-template-columns:90px minmax(0,1fr);
+      gap:6px 10px;
+      margin-top:9px;
+    }
+
+    .tag-detail-label{color:var(--muted);font-weight:800}
+    .tag-detail-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+    .tag-empty{color:var(--muted);font-size:12px}
+
+    @media(max-width:900px){
+      .tag-workbench-toolbar{grid-template-columns:1fr}
+      .tag-detail-grid{grid-template-columns:1fr}
+    }
+
+    .review-footer{
+      position:sticky;
+      bottom:-14px;
+      z-index:10;
+      margin:18px -14px -14px;
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      background:#fff;
+      border-top:1px solid var(--line);
+      box-shadow:0 -6px 18px rgba(11,31,58,.06);
+    }
+
+    /* 右カラム */
+    .right-tabs{
+      display:flex;
+      gap:2px;
+    }
+
+    .right-tab{
+      min-height:30px;
+      padding:0 9px;
+      border:0;
+      border-radius:6px;
+      background:transparent;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:900;
+    }
+
+    .right-tab.active{background:var(--navy);color:#fff}
+
+    .side-section{
+      border-bottom:1px solid var(--line);
+    }
+
+    .side-title{
+      min-height:38px;
+      padding:0 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:#F8FAFC;
+      color:#30465F;
+      font-weight:900;
+    }
+
+    .side-content{padding:10px 12px}
+
+    .alert-card{
+      padding:10px;
+      margin-bottom:8px;
+      border:1px solid #EDC98C;
+      border-radius:7px;
+      background:var(--warnBg);
+    }
+
+    .alert-card.danger{
+      border-color:#E7AAAA;
+      background:var(--dangerBg);
+    }
+
+    .alert-card strong{
+      display:block;
+      margin-bottom:4px;
+      color:#704300;
+      font-size:12px;
+    }
+
+    .alert-card.danger strong{color:var(--danger)}
+    .alert-card p{margin:0;color:#6A5737;font-size:11px;line-height:1.5}
+    .alert-card.danger p{color:#7D3C3C}
+
+    .source-card{
+      margin-bottom:9px;
+      border:1px solid var(--line);
+      border-radius:7px;
+      background:#fff;
+      overflow:hidden;
+    }
+
+    .source-head{
+      padding:8px 9px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      background:#F8FAFC;
+      border-bottom:1px solid var(--line2);
+    }
+
+    .source-title{
+      color:#30465F;
+      font-weight:900;
+      font-size:11px;
+      line-height:1.4;
+    }
+
+    .source-body{padding:9px}
+    .source-url{
+      display:block;
+      margin-bottom:7px;
+      color:#1D5A92;
+      font-size:10px;
+      word-break:break-all;
+      text-decoration:none;
+    }
+
+    .quote{
+      padding:8px;
+      border-left:3px solid #AFC1D4;
+      background:#F7F9FC;
+      color:#4E6075;
+      font-size:11px;
+      line-height:1.55;
+    }
+
+    .compare{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:7px;
+    }
+
+    .compare-row{
+      display:grid;
+      grid-template-columns:82px 1fr;
+      gap:8px;
+      padding:8px;
+      border:1px solid var(--line2);
+      border-radius:6px;
+      background:#fff;
+    }
+
+    .compare-label{
+      color:var(--muted);
+      font-size:10px;
+      font-weight:900;
+    }
+
+    .compare-value{
+      color:#2B4058;
+      font-size:11px;
+      line-height:1.45;
+    }
+
+    .hidden{display:none!important}
+
+    @media (max-width:1500px){
+      .workspace{grid-template-columns:230px minmax(700px,1fr) 350px}
+      .top-actions{min-width:430px}
+    }
+
+    .tab-badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:18px;height:18px;margin-left:5px;padding:0 5px;
+      border-radius:999px;background:#D8E2EC;color:#42556B;
+      font-size:10px;font-weight:900;
+    }
+    .tab-badge.warn{background:#FFF0CB;color:#865200}
+    .tab-badge.danger{background:#FFE0E0;color:#A61B1B}
+    .tab-badge.is-zero{display:none}
+    .tab.has-alert,.tab.has-alert.active{color:var(--danger)}
+    #evidenceAlertCount.is-zero{display:none}
+    .pill.is-zero{display:none}
+
+    input,select,textarea{background:#FFFFFF;border-color:#8FA2B5}
+
+    .panel-backdrop{
+      display:none;position:fixed;inset:90px 0 0;
+      background:rgba(11,31,58,.20);z-index:70;
+    }
+    .panel-backdrop.show{display:block}
+
+    /* 全画面 */
+    @media (min-width:1181px){
+      .workspace{
+        grid-template-columns:260px minmax(0,1fr) 380px;
+        gap:8px;padding:6px;height:calc(100vh - 90px);
+      }
+      .case-panel,.editor-panel,.evidence-panel{height:100%}
+      .editor-panel{display:flex;flex-direction:column}
+      .editor-body{flex:1;min-height:0}
+      .equipment-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .workspace.hide-cases{grid-template-columns:minmax(0,1fr) 380px}
+      .workspace.hide-cases .case-panel{display:none}
+      .workspace.hide-cases .editor-panel{grid-column:1}
+      .workspace.hide-cases .evidence-panel{grid-column:2}
+      .workspace.hide-evidence{grid-template-columns:260px minmax(0,1fr)}
+      .workspace.hide-evidence .evidence-panel{display:none}
+      .workspace.hide-cases.hide-evidence{grid-template-columns:minmax(0,1fr)}
+    }
+
+    /* 分割表示 */
+    @media (max-width:1180px){
+      .workspace{
+        grid-template-columns:minmax(0,1fr);
+        gap:0;padding:8px;height:calc(100vh - 90px);
+      }
+      .editor-panel{
+        grid-column:1;height:100%;
+        display:flex;flex-direction:column;
+      }
+      .editor-body{flex:1;min-height:0;overflow:auto}
+      .case-panel{
+        position:fixed;left:-290px;top:90px;bottom:8px;width:270px;
+        z-index:90;transition:left .18s ease;
+        box-shadow:0 14px 30px rgba(11,31,58,.22);
+      }
+      .case-panel.open{left:8px}
+      .evidence-panel{
+        position:fixed;left:8px;right:8px;bottom:8px;
+        height:38px;z-index:85;overflow:hidden;
+        transition:height .18s ease;
+        box-shadow:0 -8px 24px rgba(11,31,58,.16);
+      }
+      .evidence-panel.open{height:30vh;min-height:220px}
+      .evidence-panel .column-head{height:38px;cursor:pointer}
+      .evidence-panel .column-body{height:calc(100% - 38px)}
+      .top-status{display:none}
+      .brand small,.messagebar .path{display:none}
+      .top-actions .btn.warn{display:none}
+      .equipment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+
+    @media (min-width:1500px){
+      .workspace{grid-template-columns:290px minmax(0,1fr) 420px;gap:14px;padding:14px}
+      .workspace.hide-cases{grid-template-columns:minmax(0,1fr) 420px}
+      .workspace.hide-evidence{grid-template-columns:290px minmax(0,1fr)}
+      .editor-body{padding:18px}
+      .section-body{padding:16px}
+      .form-grid{gap:13px 16px}
+      .equipment-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+    }
+
+
+    .evidence-head{
+      cursor:pointer;
+      user-select:none;
+    }
+    .evidence-arrow{
+      display:inline-block;
+      width:14px;
+      margin-right:3px;
+      transition:transform .15s ease;
+      color:var(--navy);
+      font-size:11px;
+    }
+
+    .case.active{
+      border-color:var(--navy2);
+      background:#EEF4FA;
+      box-shadow:inset 3px 0 0 var(--navy);
+    }
+
+
+    .case-head,
+    .evidence-head{
+      cursor:pointer;
+      user-select:none;
+    }
+    .panel-arrow{
+      display:inline-block;
+      width:14px;
+      margin-right:3px;
+      color:var(--navy);
+      font-size:11px;
+      transition:transform .15s ease;
+    }
+
+    .loading-box,.case-empty{padding:18px 12px;color:var(--muted);text-align:center;font-size:12px;line-height:1.7}
+    .field-alert{position:relative}.field-alert label{color:#8A4B00}.field-alert input,.field-alert select,.field-alert textarea{border-color:#E0A21A;background:#FFF9E8}
+    .field-alert.alert-danger label{color:#B42318}.field-alert.alert-danger input,.field-alert.alert-danger select,.field-alert.alert-danger textarea{border-color:#D64545;background:#FFF1F0}
+    .alert-target-label{display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border-radius:999px;background:#FFF0C2;color:#7A4A00;font-size:10px;font-weight:800}
+    .alert-danger .alert-target-label{background:#FFE0E0;color:#A61B1B}
+    tr.row-alert>td{background:#FFF9E8;border-top-color:#E0A21A;border-bottom-color:#E0A21A}
+    tr.row-alert.alert-danger>td{background:#FFF1F0;border-top-color:#D64545;border-bottom-color:#D64545}
+    .table-alert{outline:2px solid #E0A21A;outline-offset:2px}.table-alert.alert-danger{outline-color:#D64545}
+    .alert-table-message{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#FFF0C2;color:#7A4A00;font-size:11px;font-weight:800}
+    .alert-table-message.danger{background:#FFE0E0;color:#A61B1B}
+    .alert-jump{margin-top:8px;min-height:30px;padding:0 9px;border:1px solid #C7D4E3;background:#fff;color:#254A78;font-size:11px}
+    .alert-focus-flash{animation:alertFocusFlash 1.8s ease}
+    @keyframes alertFocusFlash{0%,100%{box-shadow:none}25%,75%{box-shadow:0 0 0 4px #F6C34488}}
+  
+    /* スプレッドシート内テスト表示を最大限広く使う */
+    body{min-width:720px}
+    .top-main{height:54px;padding:0 10px}
+    .messagebar{min-height:30px;padding:5px 10px}
+    .workspace{padding:6px}
+    @media (min-width:1181px){
+      .workspace{
+        grid-template-columns:240px minmax(0,1fr) 340px;
+        gap:8px;
+        padding:6px;
+        height:calc(100vh - 84px);
+      }
+    }
+
+
+    .save-popup-backdrop{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      align-items:center;
+      justify-content:center;
+      background:rgba(11,31,58,.30);
+    }
+    .save-popup-backdrop.show{
+      display:flex;
+    }
+    .save-popup{
+      width:min(420px,calc(100vw - 40px));
+      padding:24px 22px 20px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#FFFFFF;
+      box-shadow:0 20px 50px rgba(11,31,58,.28);
+      text-align:center;
+    }
+    .save-popup-icon{
+      width:46px;
+      height:46px;
+      margin:0 auto 10px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:#EAF9F4;
+      color:#0B725B;
+      font-size:24px;
+      font-weight:900;
+    }
+    .save-popup.error .save-popup-icon{
+      background:#FFF0F0;
+      color:#A61B1B;
+    }
+    .save-popup-title{
+      margin-bottom:8px;
+      color:var(--navy);
+      font-size:18px;
+      font-weight:900;
+    }
+    .save-popup-message{
+      margin-bottom:18px;
+      color:#526276;
+      font-size:13px;
+      line-height:1.6;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+
+
+    .unsaved-popup-backdrop{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:10000;
+      align-items:center;
+      justify-content:center;
+      background:rgba(11,31,58,.38);
+    }
+    .unsaved-popup-backdrop.show{
+      display:flex;
+    }
+    .unsaved-popup{
+      width:min(500px,calc(100vw - 40px));
+      padding:24px 22px 20px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#FFFFFF;
+      box-shadow:0 20px 50px rgba(11,31,58,.30);
+      text-align:center;
+    }
+    .unsaved-popup-icon{
+      width:46px;
+      height:46px;
+      margin:0 auto 10px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:#FFF3D8;
+      color:#8A5B00;
+      font-size:24px;
+      font-weight:900;
+    }
+    .unsaved-popup-title{
+      margin-bottom:8px;
+      color:var(--navy);
+      font-size:18px;
+      font-weight:900;
+    }
+    .unsaved-popup-message{
+      margin-bottom:18px;
+      color:#526276;
+      font-size:13px;
+      line-height:1.7;
+    }
+    .unsaved-popup-actions{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:8px;
+    }
+    .danger-button{
+      background:#B42318;
+      color:#FFFFFF;
+    }
+    .danger-button:hover{
+      background:#8F1C14;
+    }
+
+    .station-search-cell{
+      min-width:260px;
+      position:relative;
+      z-index:20;
+      overflow:visible;
+    }
+    .station-search-row{
+      display:grid;
+      grid-template-columns:minmax(140px,1fr) auto;
+      gap:6px;
+      align-items:center;
+    }
+    .station-master-meta{
+      margin-top:5px;
+      color:var(--muted);
+      font-size:10px;
+      line-height:1.45;
+      word-break:break-word;
+    }
+    .station-master-meta.is-selected{
+      color:var(--ok);
+      font-weight:800;
+    }
+    .station-candidate-list{
+      display:none;
+      position:absolute;
+      z-index:999;
+      top:calc(100% - 4px);
+      left:7px;
+      right:7px;
+      max-height:260px;
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:#fff;
+      box-shadow:0 12px 30px rgba(11,31,58,.20);
+    }
+    .station-candidate-list.show{display:block}
+    .station-candidate{
+      width:100%;
+      padding:9px 10px;
+      border:0;
+      border-bottom:1px solid var(--line2);
+      background:#fff;
+      color:var(--text);
+      text-align:left;
+    }
+    .station-candidate:last-child{border-bottom:0}
+    .station-candidate:hover{background:#F1F6FB}
+    .station-candidate-title{
+      display:block;
+      color:var(--navy);
+      font-weight:900;
+      line-height:1.4;
+    }
+    .station-candidate-sub{
+      display:block;
+      margin-top:3px;
+      color:var(--muted);
+      font-size:10px;
+      line-height:1.45;
+    }
+    .station-candidate-empty{
+      padding:12px;
+      color:var(--muted);
+      font-size:11px;
+      text-align:center;
+    }
+    .access-route-meta{
+      min-width:180px;
+    }
+    #tab-access .section,
+    #tab-access .section-body,
+    #tab-access .data-table,
+    #tab-access tbody,
+    #tab-access tr,
+    #tab-access td{
+      overflow:visible;
+    }
+    .access-operator{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:10px;
+    }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="top-main">
+      <div class="brand">
+        <div class="brand-mark">審</div>
+        <div>
+          <h1>スタナビ 審査ワークベンチ</h1>
+          <small>新しいデータベース対応・第一次確認</small>
+        </div>
+      </div>
+
+      <div class="top-status">
+        <span class="pill" id="recordPosition">案件 0 / 0</span>
+        <span class="pill" id="currentCaseId">入力案件ID —</span>
+        <span class="pill warn" id="currentCaseStatus">未確認 0</span>
+        <span class="pill danger" id="currentAlertCount">アラート 0</span>
+        <span class="pill ok" id="connectionState">読込待ち</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn secondary" type="button" onclick="requestControlCenterNavigation()">管理パネルへ</button>
+        <button class="btn secondary" type="button" onclick="toggleCaseList()">案件一覧</button>
+        <button class="btn secondary" id="evidenceToggleButton" type="button" onclick="toggleEvidence()">確認情報</button>
+        <button class="btn secondary" type="button" onclick="changeCase(-1)">前へ</button>
+        <button class="btn secondary" type="button" onclick="changeCase(1)">次へ</button>
+        <button class="btn soft" id="saveButton" type="button" onclick="saveCurrentRecord(false)">保存</button>
+      </div>
+    </div>
+
+    <div class="messagebar">
+      <div id="message">内容を確認して、必要なところだけ修正してください。</div>
+      <div class="path">自動収集 → データ保管庫 → <strong>審査画面</strong> → 第一次確認</div>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- 左：案件一覧 -->
+    <aside class="column case-panel" id="casePanel">
+      <div class="column-head case-head" onclick="toggleCaseList()">
+        <h2><span id="caseArrow" class="panel-arrow">▼</span> 審査対象一覧</h2>
+        <span class="pill" id="caseCountPill">0件</span>
+      </div>
+      <div class="column-body">
+        <div class="filter-row">
+          <input type="search" id="caseSearch" placeholder="スタジオ名・案件番号・スタジオIDで検索" oninput="filterCases()">
+          <div class="two">
+            <select id="caseStatusFilter" onchange="filterCases()">
+              <option value="work" selected>作業対象</option>
+              <option value="all">全状態</option>
+              <option value="審査待">審査待</option>
+              <option value="審査中">審査中</option>
+              <option value="再調査">再調査</option>
+              <option value="一次確">一次確</option>
+              <option value="二次確">二次確</option>
+              <option value="次回候">公開候補</option>
+              <option value="公開中">公開中</option>
+              <option value="対象外">対象外</option>
+            </select>
+            <select id="caseAlertFilter" onchange="filterCases()">
+              <option value="all">全アラート</option>
+              <option value="with">アラートあり</option>
+              <option value="without">アラートなし</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="case-list" id="caseList"><div class="loading-box">案件一覧を読み込んでいます…</div></div>
+      </div>
+    </aside>
+
+    <!-- 中央：編集 -->
+    <section class="column editor-panel">
+      <div class="tabs">
+        <button class="tab active" type="button" data-tab="basic" onclick="switchTab('basic',this)">基本 <span class="tab-badge warn" id="badgeBasic">0</span></button>
+        <button class="tab" type="button" data-tab="equipment" onclick="switchTab('equipment',this)">設備 <span class="tab-badge" id="badgeEquipment">0</span></button>
+        <button class="tab" type="button" data-tab="access" onclick="switchTab('access',this)">アクセス <span class="tab-badge" id="badgeAccess">0</span></button>
+        <button class="tab" type="button" data-tab="price" onclick="switchTab('price',this)">料金 <span class="tab-badge danger" id="badgePrice">0</span></button>
+        <button class="tab" type="button" data-tab="tag" onclick="switchTab('tag',this)">タグ候補 <span class="tab-badge" id="badgeTag">0</span></button>
+        <button class="tab" type="button" data-tab="condition" onclick="switchTab('condition',this)">利用条件・補足 <span class="tab-badge" id="badgeCondition">0</span></button>
+        <button class="tab" type="button" data-tab="review" onclick="switchTab('review',this)">審査管理 <span class="tab-badge" id="badgeReview">0</span></button>
+
+        <div class="tab-record-info" aria-label="現在の案件情報">
+          <span id="tabRecordPosition">0 / 0件目</span>
+          <span id="tabInputCaseId">取込案件 —</span>
+          <span id="tabRecordId">審査レコード —</span>
+          <span id="tabStudioId">正式スタジオID 未発行</span>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <div id="tab-basic" class="tab-panel">
+          <section class="section">
+            <div class="section-head">
+              <h3>基本情報</h3>
+              <span class="section-note">内容を確認して、必要なところだけ修正してください。根拠や注意点は「確認情報」で確認できます。</span>
+            </div>
+            <div class="section-body">
+              <div class="form-grid">
+                <div class="field span6">
+                  <label class="required">スタジオ名</label>
+                  <div class="input-with-status">
+                    <input id="studioNameInput" value="">
+                    <select class="status-select" id="studioNameStatus"><option value="確認済み">確認済</option><option value="未確認">未確認</option><option value="要再確認">要再調査</option></select>
+                  </div>
+                </div>
+                <div class="field span6">
+                  <label class="required">公式サイトURL</label>
+                  <div class="input-with-status">
+                    <input id="officialUrlInput" value="">
+                    <select class="status-select" id="officialUrlStatus"><option value="要再確認">要確認</option><option value="確認済み">確認済</option><option value="要再確認">不一致</option></select>
+                  </div>
+                </div>
+
+                <div class="field span8">
+                  <label class="required">住所</label>
+                  <input id="addressInput" value="">
+                </div>
+                <div class="field span4">
+                  <label>建物名・区画</label>
+                  <input id="buildingInput" value="">
+                </div>
+
+                <div class="field">
+                  <label>都道府県</label>
+                  <input id="prefectureInput" value="">
+                </div>
+                <div class="field">
+                  <label>市区町村</label>
+                  <input id="cityInput" value="">
+                </div>
+                <div class="field">
+                  <label>階数</label>
+                  <input id="floorInput" value="">
+                </div>
+                <div class="field">
+                  <label>棟・区画</label>
+                  <input value="">
+                </div>
+
+                <div class="field span4">
+                  <label>通常営業時間</label>
+                  <input id="hoursInput" value="">
+                </div>
+
+                <div class="field span4">
+                  <label>スタジオID</label>
+                  <input id="studioIdInput" value="未発行" readonly>
+                </div>
+                <div class="field span4">
+                  <label>撮影スペース単位の確認</label>
+                  <select><option>独立した撮影スペース</option><option>要確認</option><option>施設一括</option></select>
+                </div>
+                <div class="field span4">
+                  <label>対象判定</label>
+                  <select><option>掲載対象</option><option>対象外</option><option>要確認</option></select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h3>計測情報</h3>
+              <span class="section-note">数値候補と公式表記を分けて管理</span>
+            </div>
+            <div class="section-body">
+              <div class="form-grid">
+                <div class="field span4">
+                  <label>広さ</label>
+                  <div class="input-with-status">
+                    <input id="spaceInput" value="">
+                    <select class="status-select" id="sizeStatus"><option value="確認済み">確認済</option><option value="未確認">未確認</option></select>
+                  </div>
+                </div>
+                <div class="field span4">
+                  <label>天井高</label>
+                  <div class="input-with-status">
+                    <input id="ceilingInput" value="">
+                    <select class="status-select" id="ceilingStatus"><option value="未確認">未確認</option><option value="確認済み">確認済</option></select>
+                  </div>
+                </div>
+                <div class="field span4">
+                  <label>利用人数上限</label>
+                  <div class="input-with-status">
+                    <input id="peopleInput" value="">
+                    <select class="status-select" id="capacityStatus"><option value="要再確認">要確認</option><option value="確認済み">確認済</option></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="tab-equipment" class="tab-panel hidden">
+
+          <section class="section">
+            <div class="section-head">
+              <h3>設備</h3>
+              <span class="section-note">あり／なしだけでなく、未確認・条件ありを保持</span>
+            </div>
+            <div class="section-body">
+              <div class="equipment-grid">
+                <div class="equipment-item"><span class="name">自然光</span><select id="equipmentNaturalLight"><option>あり</option><option>なし</option><option>条件付き</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">白ホリ</span><select id="equipmentWhiteHori"><option>なし</option><option>あり</option><option>条件付き</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">遮光</span><select id="equipmentBlackout"><option>条件付き</option><option>あり</option><option>なし</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">同録</span><select id="equipmentSound"><option>未確認</option><option>あり</option><option>なし</option><option>条件付き</option></select></div>
+                <div class="equipment-item"><span class="name">Wi-Fi</span><select id="equipmentWifi"><option>あり</option><option>なし</option><option>条件付き</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">メイクルーム</span><select id="equipmentMakeup"><option>あり</option><option>なし</option><option>条件付き</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">控室</span><select id="equipmentWaitingRoom"><option>条件付き</option><option>あり</option><option>なし</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">キッチン</span><select id="equipmentKitchen"><option>あり</option><option>なし</option><option>条件付き</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">シャワー</span><select id="equipmentShower"><option>なし</option><option>あり</option><option>条件付き</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">バスタブ</span><select id="equipmentBathtub"><option>なし</option><option>あり</option><option>条件付き</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">駐車場</span><select id="equipmentParking"><option>条件付き</option><option>あり</option><option>なし</option><option>未確認</option></select></div>
+                <div class="equipment-item"><span class="name">エレベーター</span><select id="equipmentElevator"><option>あり</option><option>なし</option><option>条件付き</option><option>未確認</option></select></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="tab-access" class="tab-panel hidden">
+          <section class="section">
+            <div class="section-head">
+              <h3>アクセス情報</h3>
+              <span class="section-note">候補検索で駅路線IDを選択。未選択行は従来の文字列保存</span>
+            </div>
+            <div class="section-body">
+              <table class="data-table">
+                <thead><tr><th>代表</th><th>駅名・候補検索</th><th>路線・事業者</th><th>徒歩</th><th>確認状態</th><th>表示順</th><th></th></tr></thead>
+                <tbody id="accessTableBody"></tbody>
+              </table>
+              <div class="row-actions"><button class="btn soft small" type="button" onclick="addAccessRow()">＋ アクセスを追加</button></div>
+            </div>
+          </section>
+        </div>
+
+        <div id="tab-price" class="tab-panel hidden">
+          <section class="section">
+            <div class="section-head">
+              <h3>料金情報</h3>
+              <span class="section-note">料金区分ごとに独立管理・税込表記</span>
+            </div>
+            <div class="section-body">
+              <table class="data-table">
+                <thead><tr><th>料金区分</th><th>通常料金</th><th>最低利用</th><th>公式表記</th><th>適用条件</th><th>確認状態</th><th></th></tr></thead>
+                <tbody id="priceTableBody"></tbody>
+              </table>
+              <div class="row-actions"><button class="btn soft small" type="button" onclick="addPriceRow()">＋ 料金区分を追加</button></div>
+            </div>
+          </section>
+        </div>
+
+        <div id="tab-tag" class="tab-panel hidden">
+          <section class="section" id="tagCandidateManager">
+            <div class="section-head">
+              <h3>タグ候補</h3>
+              <span class="section-note">AI収集情報をもとに、採用・保留・不採用を人が判断</span>
+            </div>
+            <div class="section-body">
+              <div class="tag-workbench-toolbar">
+                <div class="field">
+                  <label for="tagMasterSearchInput">タグマスターから検索・追加</label>
+                  <input id="tagMasterSearchInput" type="search" placeholder="例：自然光、商品撮影、控室" onkeydown="handleTagMasterSearchKey(event)">
+                </div>
+                <button class="btn soft" id="tagMasterSearchButton" type="button" onclick="searchTagMaster()">検索</button>
+              </div>
+              <div class="tag-search-results" id="tagMasterSearchResults"></div>
+
+              <div style="margin-top:16px">
+                <div class="tag-state-group">
+                  <div class="tag-state-head">
+                    <span class="tag-state-title">採用済み</span>
+                    <span class="pill ok" id="adoptedTagCount">0件</span>
+                  </div>
+                  <div class="tag-wrap" id="adoptedTagList"></div>
+                </div>
+
+                <div class="tag-state-group">
+                  <div class="tag-state-head">
+                    <span class="tag-state-title">確認待ち</span>
+                    <span class="pill warn" id="pendingTagCount">0件</span>
+                  </div>
+                  <div class="tag-wrap" id="pendingTagList"></div>
+                </div>
+
+                <div class="tag-state-group">
+                  <div class="tag-state-head">
+                    <span class="tag-state-title">保留・不採用</span>
+                    <button class="btn soft small" id="heldTagToggle" type="button" onclick="toggleHeldTags()">0件を表示</button>
+                  </div>
+                  <div class="tag-wrap hidden" id="heldTagList"></div>
+                </div>
+
+                <div class="tag-detail hidden" id="tagCandidateDetail">
+                  <div class="tag-detail-title" id="tagDetailName">タグ未選択</div>
+                  <div class="tag-detail-grid">
+                    <div class="tag-detail-label">現在の状態</div><div id="tagDetailState">—</div>
+                    <div class="tag-detail-label">出どころ</div><div id="tagDetailSource">—</div>
+                    <div class="tag-detail-label">候補理由</div><div id="tagDetailReason">—</div>
+                    <div class="tag-detail-label">公式根拠</div><div id="tagDetailBasis">—</div>
+                    <div class="tag-detail-label">辞書照合</div><div id="tagDetailDictionary">—</div>
+                  </div>
+                  <div class="tag-detail-actions">
+                    <button class="btn" type="button" onclick="setSelectedTagState('採用')">採用する</button>
+                    <button class="btn warn" type="button" onclick="setSelectedTagState('保留')">保留にする</button>
+                    <button class="btn secondary" type="button" onclick="setSelectedTagState('不採用')">不採用にする</button>
+                    <button class="btn soft" type="button" onclick="setSelectedTagState('未確認')">確認待ちへ戻す</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="tab-condition" class="tab-panel hidden">
+          <section class="section">
+            <div class="section-head"><h3>補足注意 <span class="pill warn" id="notePendingCount">全0件・未確認0件</span></h3><span class="section-note">内容を確認し、確認状態を判断してください。</span></div>
+            <div class="section-body">
+              <table class="data-table">
+                <thead><tr><th>注意種別</th><th>対象項目</th><th>内容</th><th>確認状態</th></tr></thead>
+                <tbody id="collectedNoteTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h3>利用条件 <span class="pill warn" id="conditionPendingCount">全0件・未確認0件</span></h3>
+              <span class="section-note">内容を確認し、確認状態を判断してください。</span>
+            </div>
+            <div class="section-body">
+              <table class="data-table">
+                <thead><tr><th>対象項目</th><th>条件種別</th><th>条件内容</th><th>確認状態</th></tr></thead>
+                <tbody id="collectedConditionTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="tab-review" class="tab-panel hidden">
+          <section class="section">
+            <div class="section-head"><h3>工程確認管理</h3></div>
+            <div class="section-body">
+              <div class="form-grid">
+                <div class="field span4"><label>工程状態</label><input id="workflowStateInput" readonly></div>
+                <div class="field span4"><label>対象判定</label><input id="targetStatusInput" readonly></div>
+                <div class="field span4"><label>撮影スペース単位の確認</label><select><option>独立</option><option>要確認</option><option>施設一括</option></select></div>
+                <div class="field span6"><label>要再調査・対象外理由</label><textarea id="workflowReasonInput"></textarea></div>
+                <div class="field span6"><label>人間確認メモ</label><textarea id="workflowMemoInput"></textarea></div>
+                <div class="field span4"><label>確認者（必須）</label><input id="workflowReviewerInput" placeholder="氏名または運用ID"></div>
+                <div class="field span4"><label>第一次確認日時</label><input id="firstConfirmedAtInput" readonly></div>
+                <div class="field span4"><label>内部二次確認日時</label><input id="secondConfirmedAtInput" readonly></div>
+                <div class="field span4"><label>B公開候補送付日時</label><input id="bSentAtInput" readonly></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="review-footer">
+          <div id="workflowBlockMessage"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn warn" type="button" onclick="runWorkflowAction('research')">再調査</button>
+            <button class="btn secondary" type="button" onclick="runWorkflowAction('exclude')">対象外</button>
+            <button class="btn warn" id="workflowReturnButton" type="button" onclick="openCandidateReturnDialog()" style="display:none">保管庫へ戻す</button>
+            <button class="btn" id="workflowPrimaryButton" type="button" onclick="runWorkflowAction('first')">第一次確認</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：根拠・照合・アラート -->
+    <aside class="column evidence-panel" id="evidencePanel">
+      <div class="column-head evidence-head" onclick="toggleEvidence()">
+        <h2><span id="evidenceArrow" class="panel-arrow">▶</span> 確認情報・根拠・アラート</h2>
+      </div>
+
+      <div class="column-body">
+        <section class="side-section">
+          <div class="side-title"><span>アラート</span><span class="pill danger" id="evidenceAlertCount">0件</span></div>
+          <div class="side-content" id="evidenceAlertList"></div>
+        </section>
+
+        <section class="side-section">
+          <div class="side-title"><span>情報根拠</span><span class="pill" id="evidenceSourceCount">0件</span></div>
+          <div class="side-content" id="evidenceSourceList"></div>
+        </section>
+
+        <section class="side-section">
+          <div class="side-title"><span>照合メモ</span><span class="pill" id="evidenceMemoCount">0件</span></div>
+          <div class="side-content" id="evidenceMemoList"></div>
+        </section>
+
+        <section class="side-section">
+          <div class="side-title"><span>照合結果</span><span class="pill" id="evidenceMatchCount">0件</span></div>
+          <div class="side-content" id="evidenceMatchList"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <div class="panel-backdrop" id="panelBackdrop" onclick="closeOverlays()"></div>
+</div>
+
+<script>
+const state={
+  records:[],currentIndex:0,total:0,currentRecordId:'',currentAlerts:[],currentRecord:null,
+  tagCandidates:[],selectedTagIndex:-1,heldTagsOpen:false
+};
+document.addEventListener('DOMContentLoaded',()=>{
+  syncPanelArrows();
+  updateTabBadges([]);
+  bindDirtyTracking();
+  loadCaseList();
+});
+function loadCaseList(preferredRecordId){const keepRecordId=preferredRecordId||state.currentRecordId||'';setConnection('読込中');google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){showError(r&&r.message||'一覧取得失敗');return;}state.records=r.records||[];state.total=r.total||0;renderCaseList();setConnection('接続済み');if(state.records.length){const kept=state.records.find(function(item){return item.recordId===keepRecordId;});loadRecord((kept||state.records[0]).recordId);}else document.getElementById('caseList').innerHTML='<div class="case-empty">読込可能な案件がありません。</div>';}).withFailureHandler(e=>showError(e.message||String(e))).getStanaviReviewWorkbenchCaseList();}
+function renderCaseList(){const t=document.getElementById('caseList');t.innerHTML=state.records.map(x=>`<button class="case" type="button" data-record-id="${esc(x.recordId)}" data-status="${esc(x.status||'')}" data-alert-count="${Number(x.alertCount||0)}" onclick="requestRecordChange('${escJs(x.recordId)}')"><div class="case-top"><span class="case-name">${esc(x.studioName||'名称未確認')}</span><span class="case-no">取込案件 ${esc(x.inputCaseId||'—')}</span></div><div class="case-meta">${x.status?`<span class="mini">${esc(x.status)}</span>`:''}${x.unconfirmedCount?`<span class="mini warn">未確認 ${x.unconfirmedCount}</span>`:''}${x.alertCount?`<span class="mini danger">警告 ${x.alertCount}</span>`:''}</div></button>`).join('');filterCases();}
+function loadRecord(id){if(!id)return;setConnection('読込中');google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){showError(r&&r.message||'読込失敗');return;}state.currentRecordId=r.recordId||'';state.currentIndex=r.index||0;state.total=r.total||0;populate(r);highlight();setConnection('接続済み');if(innerWidth<=1180)closeOverlays();}).withFailureHandler(e=>showError(e.message||String(e))).getStanaviReviewWorkbenchRecord(id);}
+function populate(r){const b=r.basic||{};setv('studioNameInput',first(b,['スタジオ名正規化候補','スタジオ名公式表記','スタジオ名取得値']));setv('officialUrlInput',first(b,['公式URL正規化候補','公式URL取得値']));setv('addressInput',first(b,['住所正規化候補','住所公式表記','住所取得値']));setv('prefectureInput',first(b,['都道府県正規化候補','都道府県取得値']));setv('cityInput',first(b,['市区町村正規化候補','市区町村取得値']));setv('buildingInput',b['建物名取得値']||'');setv('floorInput',b['階数取得値']||'');setv('hoursInput',first(b,['通常営業時間公式表記','通常営業時間取得値']));setv('spaceInput',first(b,['広さ公式表記','広さ取得値','広さ数値候補']));setv('ceilingInput',first(b,['天井高公式表記','天井高取得値','天井高数値候補']));setv('peopleInput',first(b,['利用人数公式表記','利用人数取得値','利用人数上限候補']));setv('studioIdInput',b['既存スタジオID']||'未発行');renderBasicConfirmationStates(b);setv('workflowStateInput',b['WB状態']||'審査待');setv('targetStatusInput',b['対象判定']||'要確認');setv('workflowReasonInput',b['要再調査理由']||'');setv('workflowMemoInput',b['人間確認メモ']||'');setv('firstConfirmedAtInput',b['第一次確認日時']||'');setv('secondConfirmedAtInput',b['第二次確認日時']||'');setv('bSentAtInput',b['B送付日時']||'');var workflowSummary=document.getElementById('workflowAlertSummary');if(workflowSummary)workflowSummary.textContent='未解決アラート '+(((r.alertSummary||{}).open)||0)+'件';
+state.currentAlerts=Array.isArray(r.alerts)?r.alerts:[];
+renderAccessRows(r.access||[]);
+renderPriceRows(r.prices||[]);
+renderCollectedOtherRows(r.tagCandidates||[],r.conditions||[],r.notes||[]);
+setv('equipmentNaturalLight',normalizeEquipmentValue(b['自然光確定候補']));
+setv('equipmentWhiteHori',normalizeEquipmentValue(b['白ホリ確定候補']));
+setv('equipmentBlackout',normalizeEquipmentValue(b['遮光確定候補']));
+setv('equipmentSound',normalizeEquipmentValue(b['同録確定候補']));
+setv('equipmentWifi',normalizeEquipmentValue(b['Wi-Fi確定候補']));
+setv('equipmentMakeup',normalizeEquipmentValue(b['メイクルーム確定候補']));
+setv('equipmentWaitingRoom',normalizeEquipmentValue(b['控室確定候補']));
+setv('equipmentKitchen',normalizeEquipmentValue(b['キッチン確定候補']));
+setv('equipmentShower',normalizeEquipmentValue(b['シャワー確定候補']));
+setv('equipmentBathtub',normalizeEquipmentValue(b['バスタブ確定候補']));
+setv('equipmentParking',normalizeEquipmentValue(b['駐車場確定候補']));
+setv('equipmentElevator',normalizeEquipmentValue(b['エレベーター確定候補']));document.getElementById('recordPosition').textContent=`案件 ${r.index||0} / ${r.total||0}`;document.getElementById('currentCaseId').textContent='入力案件ID '+(r.inputCaseId||'—');document.getElementById('currentCaseStatus').textContent=(b['WB状態']||'未確認')+' / 未確認 '+Number(b['未確認項目数']||0);const openAlertCount=Number(r.alertSummary&&r.alertSummary.open||0);const currentAlert=document.getElementById('currentAlertCount');currentAlert.textContent='アラート '+openAlertCount;currentAlert.classList.toggle('is-zero',openAlertCount===0);syncCaseListAlertCount(r.recordId,openAlertCount);
+document.getElementById('tabRecordPosition').textContent=(r.index||0)+' / '+(r.total||0)+'件目';
+document.getElementById('tabInputCaseId').textContent='取込案件 '+(r.inputCaseId||'—');
+document.getElementById('tabRecordId').textContent='審査レコード '+(r.recordId||'—');
+document.getElementById('tabStudioId').textContent='正式スタジオID '+(b['既存スタジオID']||'未発行');
+markAlerts(r.alerts||[]);
+updateTabBadges(r.alerts||[]);
+renderEvidencePanel(r);
+renderWorkflowControls(r);
+setDirtyState(false);
+mockMessage('実データを読み込みました。');}
+function renderCollectedOtherRows(tags,conditions,notes){
+  clearTagMasterSearch();
+  const tagRows=Array.isArray(tags)?tags:[];
+  const conditionRows=(Array.isArray(conditions)?conditions:[]).filter(function(row){return String(row['レコード状態']||'有効')!=='無効';});
+  const noteRows=(Array.isArray(notes)?notes:[]).filter(function(row){return String(row['レコード状態']||'有効')!=='無効';});
+  state.tagCandidates=tagRows.map(normalizeTagCandidateRow);
+  state.selectedTagIndex=-1;
+  state.heldTagsOpen=false;
+  renderTagCandidateManager();
+
+  const conditionBody=document.getElementById('collectedConditionTableBody');
+  conditionBody.innerHTML=conditionRows.length?conditionRows.map(function(row){
+    const confirmation=String(row['確認状態']||'未確認');
+    return '<tr class="'+reviewStateClass(confirmation)+'" data-condition-id="'+esc(row['WB条件ID']||'')+'"><td>'+esc(row['対象項目']||'—')+'</td><td>'+esc(row['条件種別']||'—')+'</td><td class="review-content">'+esc(first(row,['条件内容確定候補','条件内容取得値'])||'—')+'</td><td class="review-action">'+reviewSelect('condition-confirmation',confirmation,['確認済み','未確認','要再確認','対象外','重複・非表示'])+'</td></tr>';
+  }).join(''):'<tr><td colspan="4" style="color:var(--muted)">収集データなし</td></tr>';
+
+  const noteBody=document.getElementById('collectedNoteTableBody');
+  noteBody.innerHTML=noteRows.length?noteRows.map(function(row){
+    const confirmation=String(row['確認状態']||'未確認');
+    return '<tr class="'+reviewStateClass(confirmation)+'" data-note-id="'+esc(row['WB情報ID']||'')+'"><td>'+esc(row['情報区分']||'—')+'</td><td>'+esc(row['対象項目']||'—')+'</td><td class="review-content">'+esc(first(row,['内容確定候補','内容取得値'])||'—')+'</td><td class="review-action">'+reviewSelect('note-confirmation',confirmation,['確認済み','未確認','要再確認','対象外','重複・非表示'])+'</td></tr>';
+  }).join(''):'<tr><td colspan="4" style="color:var(--muted)">収集データなし</td></tr>';
+  setReviewCountLabel('conditionPendingCount',conditionRows);
+  setReviewCountLabel('notePendingCount',noteRows);
+}
+
+function reviewSelect(className,value,options){return '<select class="'+className+'" onchange="setDirtyState(true)">'+options.map(function(option){return '<option value="'+esc(option)+'"'+(String(value)===option?' selected':'')+'>'+esc(option)+'</option>';}).join('')+'</select>';}
+function reviewStateClass(value){return value==='要再確認'?'review-recheck':value==='未確認'||value==='確認中'||value==='取得失敗'?'review-unconfirmed':'';}
+function countIncompleteReviewRows(rows){return (rows||[]).filter(function(row){return ['未確認','確認中','要再確認','取得失敗'].indexOf(String(row['確認状態']||'未確認'))!==-1&&String(row['レコード状態']||'有効')!=='無効';}).length;}
+function countActiveReviewRows(rows){return (rows||[]).filter(function(row){return String(row['レコード状態']||'有効')!=='無効';}).length;}
+function setReviewCountLabel(id,rows){const element=document.getElementById(id);if(!element)return;const total=countActiveReviewRows(rows);const pending=countIncompleteReviewRows(rows);element.textContent='全'+total+'件・未確認'+pending+'件';}
+
+function normalizeTagCandidateRow(row){
+  const input=row||{};
+  return {
+    wbTagCandidateId:String(input['WBタグ候補ID']||input.wbTagCandidateId||''),
+    candidateType:String(input['候補種別']||input.candidateType||'その他'),
+    aiTerm:String(input['AI取得語']||input.aiTerm||''),
+    normalizedTerm:String(input['正規化候補語']||input.normalizedTerm||''),
+    candidateTagId:String(input['候補タグID']||input.candidateTagId||''),
+    candidateStandardTagName:String(
+      input['候補標準タグ名']||input.candidateStandardTagName||
+      input['正規化候補語']||input.normalizedTerm||input['AI取得語']||input.aiTerm||''
+    ),
+    reason:String(input['候補理由']||input.reason||''),
+    officialBasis:String(input['公式根拠']||input.officialBasis||''),
+    dictionaryMatchState:String(input['辞書照合状態']||input.dictionaryMatchState||'未確認'),
+    adoptionState:String(input['採用状態']||input.adoptionState||'未確認'),
+    humanReviewRequired:String(input['人間確認要否']||input.humanReviewRequired||'必要'),
+    reviewer:String(input['確認者']||input.reviewer||''),
+    reviewedAt:input['確認日時']||input.reviewedAt||'',
+    createdAt:input['作成日時']||input.createdAt||'',
+    recordState:String(input['レコード状態']||input.recordState||'有効'),
+    sourceLabel:String(input.sourceLabel||inferTagSourceLabel(input)),
+    tagDirty:Boolean(input.tagDirty)
+  };
+}
+
+function inferTagSourceLabel(row){
+  const type=String(row['候補種別']||row.candidateType||'');
+  const reason=String(row['候補理由']||row.reason||'');
+  if(type==='設備')return '設備';
+  if(reason.indexOf('タグマスター')!==-1)return '人間追加';
+  if(String(row['公式根拠']||row.officialBasis||'').trim())return 'AI収集';
+  return '収集候補';
+}
+
+function renderTagCandidateManager(){
+  const adopted=[];
+  const pending=[];
+  const held=[];
+  state.tagCandidates.forEach(function(tag,index){
+    if(tag.recordState==='無効'||tag.recordState==='削除予定')return;
+    const item={tag:tag,index:index};
+    if(tag.adoptionState==='採用')adopted.push(item);
+    else if(tag.adoptionState==='保留'||tag.adoptionState==='不採用')held.push(item);
+    else pending.push(item);
+  });
+  renderTagChipList('adoptedTagList',adopted,'adopted','採用済みタグはありません。');
+  renderTagChipList('pendingTagList',pending,'','確認待ちの候補はありません。');
+  renderTagChipList('heldTagList',held,'held','保留・不採用のタグはありません。');
+  document.getElementById('adoptedTagCount').textContent=adopted.length+'件';
+  document.getElementById('pendingTagCount').textContent=pending.length+'件';
+  document.getElementById('heldTagToggle').textContent=state.heldTagsOpen?'閉じる':held.length+'件を表示';
+  document.getElementById('heldTagList').classList.toggle('hidden',!state.heldTagsOpen);
+  renderSelectedTagDetail();
+}
+
+function renderTagChipList(elementId,items,stateClass,emptyText){
+  const target=document.getElementById(elementId);
+  target.innerHTML=items.length?items.map(function(item){
+    const tag=item.tag;
+    const selected=item.index===state.selectedTagIndex?' selected':'';
+    const rejected=tag.adoptionState==='不採用'?' rejected':'';
+    return '<button class="tag '+stateClass+rejected+selected+'" type="button" onclick="selectTagCandidate('+item.index+')">'+
+      esc(tag.candidateStandardTagName||'名称未確認')+
+      ' <span class="tag-source">'+esc(tag.adoptionState==='不採用'?'不採用':tag.sourceLabel)+'</span></button>';
+  }).join(''):'<span class="tag-empty">'+esc(emptyText)+'</span>';
+}
+
+function selectTagCandidate(index){
+  const selectedIndex=Number(index);
+  state.selectedTagIndex=
+    state.selectedTagIndex===selectedIndex
+      ? -1
+      : selectedIndex;
+  renderTagCandidateManager();
+}
+
+function renderSelectedTagDetail(){
+  const detail=document.getElementById('tagCandidateDetail');
+  const tag=state.tagCandidates[state.selectedTagIndex];
+  if(!tag){detail.classList.add('hidden');return;}
+  detail.classList.remove('hidden');
+  document.getElementById('tagDetailName').textContent=tag.candidateStandardTagName||'名称未確認';
+  document.getElementById('tagDetailState').textContent=tag.adoptionState||'未確認';
+  document.getElementById('tagDetailSource').textContent=tag.sourceLabel||'収集候補';
+  document.getElementById('tagDetailReason').textContent=tag.reason||'候補理由は保存されていません。';
+  document.getElementById('tagDetailBasis').textContent=tag.officialBasis||'公式根拠は保存されていません。';
+  document.getElementById('tagDetailDictionary').textContent=tag.dictionaryMatchState||'未確認';
+}
+
+function setSelectedTagState(nextState){
+  const tag=state.tagCandidates[state.selectedTagIndex];
+  if(!tag)return;
+  const tagName=tag.candidateStandardTagName||'タグ候補';
+  tag.adoptionState=nextState;
+  tag.humanReviewRequired=nextState==='採用'||nextState==='不採用'?'不要':'必要';
+  const reviewer=document.getElementById('workflowReviewerInput');
+  if(reviewer&&reviewer.value.trim())tag.reviewer=reviewer.value.trim();
+  tag.reviewedAt=new Date().toISOString();
+  tag.tagDirty=true;
+  state.selectedTagIndex=-1;
+  setDirtyState(true);
+  renderTagCandidateManager();
+  mockMessage('「'+tagName+'」を'+nextState+'へ移動しました。保存すると確定します。');
+}
+
+function toggleHeldTags(){
+  state.heldTagsOpen=!state.heldTagsOpen;
+  renderTagCandidateManager();
+}
+
+function handleTagMasterSearchKey(event){
+  if(event.key==='Enter'){
+    event.preventDefault();
+    searchTagMaster();
+  }
+}
+
+function searchTagMaster(){
+  const input=document.getElementById('tagMasterSearchInput');
+  const query=input.value.trim();
+  const results=document.getElementById('tagMasterSearchResults');
+  if(!query){results.innerHTML='<span class="tag-empty">検索語を入力してください。</span>';return;}
+  const button=document.getElementById('tagMasterSearchButton');
+  button.disabled=true;
+  button.textContent='検索中…';
+  google.script.run.withSuccessHandler(function(response){
+    button.disabled=false;
+    button.textContent='検索';
+    renderTagMasterSearchResults(response&&response.results||[],response&&response.message||'');
+  }).withFailureHandler(function(error){
+    button.disabled=false;
+    button.textContent='検索';
+    results.innerHTML='<span class="tag-empty">'+esc(error&&error.message?error.message:String(error))+'</span>';
+  }).searchStanaviReviewTagMaster(query,12);
+}
+
+function renderTagMasterSearchResults(rows,message){
+  const results=document.getElementById('tagMasterSearchResults');
+  results.innerHTML=rows.length?rows.map(function(row,index){
+    return '<div class="tag-search-result"><div class="tag-search-result-main">'+
+      '<div class="tag-search-result-name">'+esc(row.standardName)+'</div>'+
+      '<div class="tag-search-result-meta">'+esc(row.category||'分類未設定')+'／'+esc(row.masterState||'状態未設定')+'</div></div>'+
+      '<button class="btn soft small" type="button" onclick="addTagMasterCandidate('+index+')">候補へ追加</button></div>';
+  }).join(''):'<span class="tag-empty">'+esc(message||'一致する候補がありません。')+'</span>';
+  results._tagRows=rows;
+}
+
+function clearTagMasterSearch(){
+  const input=document.getElementById('tagMasterSearchInput');
+  const results=document.getElementById('tagMasterSearchResults');
+  if(input)input.value='';
+  if(results){results.innerHTML='';results._tagRows=[];}
+}
+
+function resetTagTransientUi(clearSearch){
+  state.selectedTagIndex=-1;
+  state.heldTagsOpen=false;
+  if(clearSearch)clearTagMasterSearch();
+  if(document.getElementById('adoptedTagList'))renderTagCandidateManager();
+}
+
+function addTagMasterCandidate(index){
+  const results=document.getElementById('tagMasterSearchResults');
+  const row=(results._tagRows||[])[Number(index)];
+  if(!row)return;
+  const duplicate=state.tagCandidates.findIndex(function(tag){
+    return (row.tagId&&tag.candidateTagId===row.tagId)||tag.candidateStandardTagName===row.standardName;
+  });
+  if(duplicate!==-1){
+    state.selectedTagIndex=duplicate;
+    if(
+      state.tagCandidates[duplicate].adoptionState==='保留'||
+      state.tagCandidates[duplicate].adoptionState==='不採用'
+    )state.heldTagsOpen=true;
+    clearTagMasterSearch();
+    renderTagCandidateManager();
+    mockMessage('同じタグ候補がすでにあります。既存の判定内容を表示しました。');
+    return;
+  }
+  state.tagCandidates.push(normalizeTagCandidateRow({
+    candidateType:mapTagMasterCategory(row.category),
+    normalizedTerm:row.standardName,
+    candidateTagId:row.tagId||'',
+    candidateStandardTagName:row.standardName,
+    reason:'タグマスターから人間が追加しました。',
+    dictionaryMatchState:row.masterState==='登録済み'?'一致':'候補あり',
+    adoptionState:'未確認',
+    humanReviewRequired:'必要',
+    sourceLabel:'人間追加',
+    tagDirty:true
+  }));
+  state.selectedTagIndex=state.tagCandidates.length-1;
+  setDirtyState(true);
+  renderTagCandidateManager();
+  clearTagMasterSearch();
+}
+
+function mapTagMasterCategory(category){
+  const text=String(category||'');
+  if(text.indexOf('設備')!==-1||text.indexOf('家具')!==-1||text.indexOf('特徴物')!==-1)return '設備';
+  if(text.indexOf('目的')!==-1||text.indexOf('撮影')!==-1)return '利用目的';
+  return '特徴';
+}
+
+function collectTagSelections(){
+  return state.tagCandidates.filter(function(tag){return tag.tagDirty;}).map(function(tag){
+    return {
+      wbTagCandidateId:tag.wbTagCandidateId,
+      candidateType:tag.candidateType,
+      aiTerm:tag.aiTerm,
+      normalizedTerm:tag.normalizedTerm,
+      candidateTagId:tag.candidateTagId,
+      candidateStandardTagName:tag.candidateStandardTagName,
+      reason:tag.reason,
+      officialBasis:tag.officialBasis,
+      dictionaryMatchState:tag.dictionaryMatchState,
+      adoptionState:tag.adoptionState,
+      humanReviewRequired:tag.humanReviewRequired,
+      reviewer:tag.reviewer,
+      reviewedAt:tag.reviewedAt,
+      createdAt:tag.createdAt,
+      recordState:tag.recordState
+    };
+  });
+}
+function renderEvidencePanel(r){
+  const alerts=Array.isArray(r.alerts)?r.alerts:[];
+  const sources=Array.isArray(r.sources)?r.sources:[];
+  const matches=Array.isArray(r.matches)?r.matches:[];
+  const memos=matches.filter(function(row){return String(row['人間確認メモ']||'').trim();});
+
+  const evidenceAlertCount=document.getElementById('evidenceAlertCount');
+  evidenceAlertCount.textContent=alerts.length+'件';
+  evidenceAlertCount.classList.toggle('is-zero',alerts.length===0);
+  document.getElementById('evidenceSourceCount').textContent=sources.length+'件';
+  document.getElementById('evidenceMemoCount').textContent=memos.length+'件';
+  document.getElementById('evidenceMatchCount').textContent=matches.length+'件';
+
+  document.getElementById('evidenceAlertList').innerHTML=alerts.length?alerts.map(function(row,index){
+    const severity=String(row['重要度']||'').trim()==='確認必須';
+    const tabName=row['対象タブ名']||'審査管理';
+    const fieldName=row['画面表示項目名']||'未分類アラート';
+    const title=tabName+' ＞ '+fieldName+'：'+(row['重要度']||'確認推奨');
+    const detail=row['問題内容']||'内容を確認してください。';
+    const values=[];
+    if(String(row['分類状態']||'').trim()==='未分類'&&String(row['内部対象項目名']||'').trim())values.push('内部項目名：'+row['内部対象項目名']);
+    if(String(row['現在登録値']||'').trim())values.push('現在の登録値：'+row['現在登録値']);
+    if(String(row['取得値']||'').trim())values.push('取得値・比較値：'+row['取得値']);
+    if(String(row['根拠情報']||'').trim())values.push('根拠・確認元：'+row['根拠情報']);
+    values.push('推奨対応：'+(row['推奨対応']||'公式情報を確認してください。'));
+    values.push('対応状態：'+(row['対応状態']||'未対応'));
+    const meta=values.join('\n');
+    const matchId=String(row['WB照合ID']||'').trim();
+    const currentState=String(row['対応状態']||row['アラート状態']||'未対応').trim();
+    const selectedState=currentState==='解決済'?'解決済み':currentState==='対象外'?'対象外':'未対応';
+    const confirmation=matchId?'<div style="margin-top:8px"><select class="status-select alert-confirmation" data-match-id="'+esc(matchId)+'" data-changed="0" onchange="this.dataset.changed=\'1\';setDirtyState(true)"><option value="未対応"'+(selectedState==='未対応'?' selected':'')+'>未対応</option><option value="解決済み"'+(selectedState==='解決済み'?' selected':'')+'>解決済み</option><option value="対象外"'+(selectedState==='対象外'?' selected':'')+'>対象外</option></select></div>':'';
+    const jumpLabel=String(row['分類状態']||'').trim()==='未分類'?'審査管理で確認':'対象項目へ移動';
+    const jump='<button class="alert-jump" type="button" data-alert-index="'+index+'" onclick="jumpToAlertTarget(Number(this.dataset.alertIndex))">'+jumpLabel+'</button>';
+    return '<div class="alert-card'+(severity?' danger':'')+'"><strong>'+esc(title)+'</strong><p>'+esc(detail)+(meta?'<br><span style="white-space:pre-line;color:var(--muted)">'+esc(meta)+'</span>':'')+'</p>'+confirmation+jump+'</div>';
+  }).join(''):'<p style="margin:0;color:var(--muted);font-size:12px">未解決のアラートはありません。</p>';
+
+  document.getElementById('evidenceSourceList').innerHTML=sources.length?sources.map(function(row){
+    const title=row['ページタイトル']||row['対象項目']||'ページタイトル未確認';
+    const url=String(row['正規化URL']||row['情報源URL']||'').trim();
+    const isOfficial=String(row['公式区分']||'').indexOf('公式')!==-1;
+    const quote=row['原文抜粋']||row['取得内容概要']||row['補足']||'抜粋は未登録です。';
+    const type=[row['情報源区分'],row['対象項目']].filter(function(v){return String(v||'').trim();}).join(' ／ ');
+    return '<article class="source-card"><div class="source-head"><div class="source-title">'+esc(title)+(type?'<br><span style="font-weight:700;color:var(--muted)">'+esc(type)+'</span>':'')+'</div>'+(isOfficial?'<span class="mini ok">公式</span>':'<span class="mini">確認</span>')+'</div><div class="source-body">'+(url?'<a class="source-url" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>':'<div class="source-url" style="color:var(--muted)">URL未確認</div>')+'<div class="quote">'+esc(quote)+'</div></div></article>';
+  }).join(''):'<p style="margin:0;color:var(--muted);font-size:12px">情報根拠はまだ登録されていません。</p>';
+
+  document.getElementById('evidenceMemoList').innerHTML=memos.length?memos.map(function(row){
+    const title=row['対象項目']||row['照合種別']||'照合メモ';
+    const meta=[row['確認者'],row['確認日時']].filter(function(v){return String(v||'').trim();}).join(' ／ ');
+    return '<div class="alert-card"><strong>'+esc(title)+'</strong><p>'+esc(row['人間確認メモ'])+(meta?'<br><span style="color:var(--muted)">'+esc(meta)+'</span>':'')+'</p></div>';
+  }).join(''):'<p style="margin:0;color:var(--muted);font-size:12px">人間確認メモはまだありません。</p>';
+
+  document.getElementById('evidenceMatchList').innerHTML=matches.length?matches.map(function(row){
+    const title=row['対象項目']||row['照合種別']||'照合結果';
+    const detail=[row['照合状態'],row['AI採用候補'],row['採用候補理由']].filter(function(v){return String(v||'').trim();}).join(' ／ ');
+    return '<div class="alert-card"><strong>'+esc(title)+'</strong><p>'+esc(detail||'照合内容を確認してください。')+'</p></div>';
+  }).join(''):'<p style="margin:0;color:var(--muted);font-size:12px">照合結果はまだ登録されていません。</p>';
+}
+function normalizeAlertFieldName(value){
+  return String(value == null ? '' : value)
+    .trim()
+    .replace(/取得値|公式表記|正規化候補|確定候補|数値候補/g,'')
+    .replace(/\s+/g,'');
+}
+
+function markAlerts(rows){
+  clearAlertHighlights();
+  (Array.isArray(rows)?rows:[]).forEach(function(alert){
+    const target=resolveAlertTarget(alert,true);
+    if(target)applyAlertHighlight(target,alert);
+  });
+}
+
+function getAlertTabKey(alert){
+  const key=String(alert&&alert['対象タブキー']||'review').trim();
+  return ['basic','equipment','access','price','tag','condition','review'].indexOf(key)!==-1?key:'review';
+}
+
+function clearAlertHighlights(){
+  document.querySelectorAll('.field-alert,.row-alert,.table-alert,.alert-danger').forEach(function(item){
+    item.classList.remove('field-alert','row-alert','table-alert','alert-danger');
+  });
+  document.querySelectorAll('.alert-target-label,.alert-table-message').forEach(function(item){item.remove();});
+}
+
+function getAlertInputIdMap(){
+  return {
+    studioName:'studioNameInput',officialUrl:'officialUrlInput',address:'addressInput',
+    prefecture:'prefectureInput',municipality:'cityInput',building:'buildingInput',
+    floor:'floorInput',block:'blockInput',hours:'hoursInput',size:'spaceInput',
+    ceiling:'ceilingInput',capacity:'peopleInput',naturalLight:'equipmentNaturalLight',
+    whiteHori:'equipmentWhiteHori',blackout:'equipmentBlackout',soundRecording:'equipmentSound',
+    wifi:'equipmentWifi',makeupRoom:'equipmentMakeup',waitingRoom:'equipmentWaitingRoom',
+    kitchen:'equipmentKitchen',shower:'equipmentShower',bathtub:'equipmentBathtub',
+    parking:'equipmentParking',elevator:'equipmentElevator'
+  };
+}
+
+function resolveAlertTarget(alert,createMessage){
+  const tabKey=getAlertTabKey(alert);
+  const fieldKey=String(alert['対象項目キー']||'').trim();
+  const rowId=String(alert['対象明細ID']||'').trim();
+  const inputId=getAlertInputIdMap()[fieldKey];
+  if(inputId){
+    const input=document.getElementById(inputId);
+    if(input)return input.closest('.field,.equipment-item')||input;
+  }
+  if(tabKey==='access'){
+    const row=rowId?Array.from(document.querySelectorAll('#accessTableBody tr')).find(function(item){return item.dataset.accessId===rowId;}):null;
+    if(row)return row;
+    return getAlertTableTarget_('accessTableBody',alert,createMessage);
+  }
+  if(tabKey==='price'){
+    const row=rowId?Array.from(document.querySelectorAll('#priceTableBody tr')).find(function(item){return item.dataset.priceId===rowId;}):null;
+    if(row)return row;
+    return getAlertTableTarget_('priceTableBody',alert,createMessage);
+  }
+  if(tabKey==='tag')return document.getElementById('tagCandidateManager');
+  if(tabKey==='condition'){
+    const body=fieldKey==='notes'?'collectedNoteTableBody':'collectedConditionTableBody';
+    return getAlertTableTarget_(body,alert,createMessage);
+  }
+  return document.getElementById('tab-'+tabKey);
+}
+
+function getAlertTableTarget_(bodyId,alert,createMessage){
+  const body=document.getElementById(bodyId);
+  const table=body?body.closest('table'):null;
+  if(table&&createMessage&&!table.previousElementSibling?.classList.contains('alert-table-message')){
+    const message=document.createElement('div');
+    message.className='alert-table-message'+(String(alert['重要度']||'')==='確認必須'?' danger':'');
+    message.textContent='要確認：対象明細を特定できないため、表全体を確認してください。';
+    table.parentNode.insertBefore(message,table);
+  }
+  return table;
+}
+
+function applyAlertHighlight(target,alert){
+  const danger=String(alert['重要度']||'').trim()==='確認必須';
+  if(target.tagName==='TR')target.classList.add('row-alert');
+  else if(target.tagName==='TABLE')target.classList.add('table-alert');
+  else if(target.classList.contains('tab-panel'))target.classList.add('table-alert');
+  else target.classList.add('field-alert');
+  if(danger)target.classList.add('alert-danger');
+  if(target.classList.contains('field-alert')&&!target.querySelector('.alert-target-label')){
+    const label=target.querySelector('label,.name');
+    if(label){const marker=document.createElement('span');marker.className='alert-target-label';marker.textContent=danger?'確認必須':'要確認';label.appendChild(marker);}
+  }
+}
+
+function jumpToAlertTarget(index){
+  const alert=state.currentAlerts[index];
+  if(!alert){showError('対象アラートを取得できません。再読込してください。');return;}
+  const tabKey=getAlertTabKey(alert);
+  const button=document.querySelector('.tab[data-tab="'+tabKey+'"]');
+  if(button)switchTab(tabKey,button);
+  const target=resolveAlertTarget(alert,false);
+  if(!target){showError('対象項目が画面上に存在しないため移動できません。対象：'+(alert['画面表示項目名']||'未分類'));return;}
+  target.setAttribute('tabindex','-1');
+  target.scrollIntoView({behavior:'smooth',block:'center'});
+  target.focus({preventScroll:true});
+  target.classList.remove('alert-focus-flash');
+  window.requestAnimationFrame(function(){target.classList.add('alert-focus-flash');});
+  window.setTimeout(function(){target.classList.remove('alert-focus-flash');},1900);
+}
+
+function updateTabBadges(rows){
+  const counts = {
+    basic:0,
+    equipment:0,
+    access:0,
+    price:0,
+    tag:0,
+    condition:0,
+    review:0
+  };
+
+  rows.forEach(function(alert){
+    const key = getAlertTabKey(alert);
+    if(Object.prototype.hasOwnProperty.call(counts,key)){
+      counts[key]++;
+    }
+  });
+
+  const idMap = {
+    basic:'badgeBasic',
+    equipment:'badgeEquipment',
+    access:'badgeAccess',
+    price:'badgePrice',
+    tag:'badgeTag',
+    condition:'badgeCondition',
+    review:'badgeReview'
+  };
+
+  Object.keys(idMap).forEach(function(key){
+    const badge = document.getElementById(idMap[key]);
+    if(!badge) return;
+
+    const value = counts[key] || 0;
+    badge.textContent = value;
+    badge.classList.toggle('is-zero', value === 0);
+    badge.classList.toggle('danger', value > 0);
+    const tab=badge.closest('.tab');
+    if(tab)tab.classList.toggle('has-alert',value>0);
+  });
+}
+
+function renderBasicConfirmationStates(basic){
+  const row=basic||{};
+  const statusByKey={
+    studioName:row['スタジオ名確認状態'],
+    officialUrl:row['公式サイト確認状態'],
+    size:row['広さ確認状態'],
+    ceiling:row['天井高確認状態'],
+    capacity:row['利用人数確認状態']
+  };
+  const idMap={studioName:'studioNameStatus',officialUrl:'officialUrlStatus',size:'sizeStatus',ceiling:'ceilingStatus',capacity:'capacityStatus'};
+  Object.keys(idMap).forEach(function(key){
+    const element=document.getElementById(idMap[key]);
+    if(!element)return;
+    const state=String(statusByKey[key]||'').trim();
+    const value=state==='確認済み'||state==='確認済'||state==='対象外'?'確認済み':'未確認';
+    if(Array.from(element.options).some(function(option){return option.value===value;}))element.value=value;
+  });
+}
+
+function getBasicConfirmationFieldKey(value){
+  const field=normalizeAlertFieldName(value).toLowerCase();
+  if(field.indexOf('studio_name')!==-1||field.indexOf('スタジオ名')!==-1)return 'studioName';
+  if(field.indexOf('official_url')!==-1||field.indexOf('公式url')!==-1||field.indexOf('公式サイト')!==-1)return 'officialUrl';
+  if(field.indexOf('size')!==-1||field.indexOf('space')!==-1||field.indexOf('広さ')!==-1||field.indexOf('面積')!==-1)return 'size';
+  if(field.indexOf('ceiling')!==-1||field.indexOf('天井高')!==-1)return 'ceiling';
+  if(field.indexOf('capacity')!==-1||field.indexOf('利用人数')!==-1||field.indexOf('定員')!==-1)return 'capacity';
+  return '';
+}
+
+function syncCaseListAlertCount(recordId,count){
+  const item=state.records.find(function(row){return row.recordId===recordId;});
+  if(!item||Number(item.alertCount||0)===count)return;
+  item.alertCount=count;
+  renderCaseList();
+}
+
+function renderWorkflowControls(record){
+  const basic=record.basic||{};
+  const stateValue=String(basic['WB状態']||'審査待').trim();
+  const open=Number(((record.alertSummary||{}).open)||0);
+  const blocks=getFirstCheckClientBlocks(record,open);
+  const blocked=blocks.length>0;
+  const primary=document.getElementById('workflowPrimaryButton');
+  const returnButton=document.getElementById('workflowReturnButton');
+  const message=document.getElementById('workflowBlockMessage');
+  const evidenceButton=document.getElementById('evidenceToggleButton');
+  if(evidenceButton)evidenceButton.textContent=open?'確認情報（'+open+'）':'確認情報';
+  if(message)message.textContent=blocked?'第一次確認できません：'+blocks.join('、'):'';
+  if(!primary)return;
+  if(returnButton)returnButton.style.display=stateValue==='次回候'?'':'none';
+  if(stateValue==='二次確'){
+    primary.style.display='';
+    primary.textContent='公開候補へ';
+    primary.className='btn soft';
+    primary.onclick=function(){runWorkflowAction('b');};
+    primary.disabled=open>0;
+  }else if(stateValue==='一次確'){
+    primary.style.display='';
+    primary.textContent='内部二次確認を実行';
+    primary.className='btn';
+    primary.onclick=function(){runWorkflowAction('internalSecond');};
+    primary.disabled=open>0;
+  }else if(stateValue==='審査待'||stateValue==='審査中'){
+    primary.style.display='';
+    primary.textContent='第一次確認';
+    primary.className='btn';
+    primary.onclick=function(){runWorkflowAction('first');};
+    primary.disabled=blocked;
+  }else{
+    primary.style.display='none';
+  }
+}
+
+function getFirstCheckClientBlocks(record,open){
+  const incomplete=function(value){return ['未確認','確認中','要再確認','取得失敗'].indexOf(String(value||'').trim())!==-1;};
+  const count=function(rows,fn){return (rows||[]).filter(fn).length;};
+  const blocks=[];
+  if(open)blocks.push('未解決アラート '+open+'件');
+  const basic=record.basic||{};
+  const basicIncomplete=['スタジオ名確認状態','公式サイト確認状態','広さ確認状態','天井高確認状態','利用人数確認状態'].filter(function(header){
+    const state=String(basic[header]||'').trim();
+    return state!=='確認済み'&&state!=='確認済'&&state!=='対象外';
+  }).length;
+  const access=count(record.access,function(row){return String(row['レコード状態']||'有効')!=='無効'&&incomplete(row['確認状態']);});
+  const prices=count(record.prices,function(row){return String(row['レコード状態']||'有効')!=='無効'&&incomplete(row['確認状態']);});
+  const conditions=count(record.conditions,function(row){return String(row['レコード状態']||'有効')!=='無効'&&incomplete(row['確認状態']);});
+  const notes=count(record.notes,function(row){return String(row['レコード状態']||'有効')!=='無効'&&incomplete(row['確認状態']);});
+  if(basicIncomplete)blocks.push('基本確認 '+basicIncomplete+'件');
+  if(access)blocks.push('アクセス '+access+'件');
+  if(prices)blocks.push('料金 '+prices+'件');
+  if(conditions)blocks.push('利用条件 '+conditions+'件');
+  if(notes)blocks.push('補足注意 '+notes+'件');
+  return blocks;
+}
+
+
+
+
+function bindDirtyTracking(){
+  const targetIds=[
+    'studioNameInput','officialUrlInput','addressInput','prefectureInput',
+    'cityInput','buildingInput','floorInput','hoursInput',
+    'spaceInput','ceilingInput','peopleInput',
+    'studioNameStatus','officialUrlStatus','sizeStatus','ceilingStatus','capacityStatus',
+    'equipmentNaturalLight','equipmentWhiteHori','equipmentBlackout',
+    'equipmentSound','equipmentWifi','equipmentMakeup',
+    'equipmentWaitingRoom','equipmentKitchen','equipmentShower',
+    'equipmentBathtub','equipmentParking','equipmentElevator'
+  ];
+
+  targetIds.forEach(function(id){
+    const element=document.getElementById(id);
+    if(!element)return;
+
+    element.addEventListener('input',function(){
+      setDirtyState(true);
+    });
+
+    element.addEventListener('change',function(){
+      setDirtyState(true);
+    });
+  });
+
+  window.addEventListener('beforeunload',function(event){
+    if(!state.isDirty)return;
+    event.preventDefault();
+    event.returnValue='';
+  });
+}
+
+function setDirtyState(dirty){
+  state.isDirty=dirty===true;
+}
+
+function requestControlCenterNavigation(){
+  if(state.isDirty&&!window.confirm('未保存の変更があります。保存せずに管理パネルへ戻りますか？'))return;
+  google.script.run
+    .withSuccessHandler(function(url){
+      if(!url){showError('管理パネルのURLを取得できませんでした。');return;}
+      setDirtyState(false);
+      window.top.location.href=url+(url.indexOf('?')>=0?'&':'?')+'page=control';
+    })
+    .withFailureHandler(function(error){showError('管理パネルを開けませんでした。'+(error&&error.message?error.message:String(error||'')));})
+    .getStanaviWebAppUrlForNavigation();
+}
+
+function requestRecordChange(target){
+  if(
+    target===state.currentRecordId ||
+    String(target)===String(state.currentIndex)
+  ){
+    return;
+  }
+
+  if(!state.isDirty){
+    loadRecord(target);
+    return;
+  }
+
+  state.pendingTarget=target;
+  document.getElementById('unsavedPopupBackdrop').classList.add('show');
+}
+
+function closeUnsavedPopup(){
+  document.getElementById('unsavedPopupBackdrop').classList.remove('show');
+}
+
+function cancelPendingMove(){
+  state.pendingTarget=null;
+  closeUnsavedPopup();
+  mockMessage('移動をキャンセルしました。編集を続けられます。');
+}
+
+function discardAndMoveToPendingTarget(){
+  const target=state.pendingTarget;
+  state.pendingTarget=null;
+  closeUnsavedPopup();
+  setDirtyState(false);
+
+  if(target!==null&&target!==undefined&&target!==''){
+    loadRecord(target);
+  }
+}
+
+function saveAndMoveToPendingTarget(){
+  if(!state.currentRecordId){
+    showError('保存対象の案件が選択されていません。');
+    return;
+  }
+
+  const target=state.pendingTarget;
+  const payload=buildBasicSavePayload();
+  payload.moveNext=false;
+
+  closeUnsavedPopup();
+  setSavingState(true);
+  mockMessage('保存して移動しています…');
+
+  google.script.run
+    .withSuccessHandler(function(result){
+      setSavingState(false);
+
+      if(!result||!result.ok){
+        const message=result&&result.message?result.message:'保存できませんでした。';
+        showError(message);
+        showSavePopup('error','保存できませんでした',message);
+        reloadCurrentRecordAfterSaveFailure();
+        state.pendingTarget=null;
+        return;
+      }
+
+      setDirtyState(false);
+      state.pendingTarget=null;
+
+      if(target!==null&&target!==undefined&&target!==''){
+        loadRecord(target);
+      }else{
+        const record=result.record;
+        if(record&&record.ok){
+          state.currentRecordId=record.recordId||'';
+          state.currentIndex=record.index||0;
+          state.total=record.total||state.total;
+          populate(record);
+          highlight();
+        }
+      }
+
+      showSavePopup('success','保存しました','変更内容を保存して移動しました。');
+    })
+    .withFailureHandler(function(error){
+      setSavingState(false);
+      const message=error&&error.message?error.message:String(error);
+      showError(message);
+      showSavePopup('error','保存できませんでした',message);
+      reloadCurrentRecordAfterSaveFailure();
+      state.pendingTarget=null;
+    })
+    .saveStanaviReviewWorkbenchAll(payload);
+}
+
+
+function showSavePopup(kind,title,message){
+  const backdrop=document.getElementById('savePopupBackdrop');
+  const popup=document.getElementById('savePopup');
+  const icon=document.getElementById('savePopupIcon');
+  const titleEl=document.getElementById('savePopupTitle');
+  const messageEl=document.getElementById('savePopupMessage');
+
+  popup.classList.toggle('error',kind==='error');
+  icon.textContent=kind==='error'?'!':'✓';
+  titleEl.textContent=title||'';
+  messageEl.textContent=message||'';
+  backdrop.classList.add('show');
+}
+
+function closeSavePopup(){
+  document.getElementById('savePopupBackdrop').classList.remove('show');
+}
+
+function buildBasicSavePayload(){
+  return {
+    recordId: state.currentRecordId,
+    studioName: getInputValue('studioNameInput'),
+    officialUrl: getInputValue('officialUrlInput'),
+    address: getInputValue('addressInput'),
+    prefecture: getInputValue('prefectureInput'),
+    municipality: getInputValue('cityInput'),
+    buildingName: getInputValue('buildingInput'),
+    floor: getInputValue('floorInput'),
+    regularBusinessHours: getInputValue('hoursInput'),
+    sizeText: getInputValue('spaceInput'),
+    ceilingText: getInputValue('ceilingInput'),
+    capacityText: getInputValue('peopleInput'),
+    confirmations: {
+      studioName: getInputValue('studioNameStatus'),
+      officialUrl: getInputValue('officialUrlStatus'),
+      size: getInputValue('sizeStatus'),
+      ceiling: getInputValue('ceilingStatus'),
+      capacity: getInputValue('capacityStatus')
+    },
+    alertConfirmations: collectAlertConfirmations(),
+    equipment: {
+      naturalLight: getInputValue('equipmentNaturalLight'),
+      whiteHori: getInputValue('equipmentWhiteHori'),
+      blackout: getInputValue('equipmentBlackout'),
+      soundRecording: getInputValue('equipmentSound'),
+      wifi: getInputValue('equipmentWifi'),
+      makeupRoom: getInputValue('equipmentMakeup'),
+      waitingRoom: getInputValue('equipmentWaitingRoom'),
+      kitchen: getInputValue('equipmentKitchen'),
+      shower: getInputValue('equipmentShower'),
+      bathtub: getInputValue('equipmentBathtub'),
+      parking: getInputValue('equipmentParking'),
+      elevator: getInputValue('equipmentElevator')
+    },
+    access: collectAccessRows(),
+    prices: collectPriceRows(),
+    other: collectOtherRows(),
+    tagSelections: collectTagSelections()
+  };
+}
+
+function collectOtherRows(){
+  return {
+    conditions:Array.from(document.querySelectorAll('#collectedConditionTableBody tr[data-condition-id]')).map(function(tr){
+      return collectOtherDecisionRow(tr,'conditionId','.condition-confirmation');
+    }),
+    notes:Array.from(document.querySelectorAll('#collectedNoteTableBody tr[data-note-id]')).map(function(tr){
+      return collectOtherDecisionRow(tr,'noteId','.note-confirmation');
+    })
+  };
+}
+
+function collectOtherDecisionRow(tr,idKey,selector){
+  const selected=String((tr.querySelector(selector)||{}).value||'未確認');
+  const hidden=selected==='重複・非表示';
+  return {
+    id:String(tr.dataset[idKey]||''),
+    '確認状態':hidden?'対象外':selected,
+    'レコード状態':hidden?'無効':'有効'
+  };
+}
+
+function renderAccessRows(rows){
+  const body=document.getElementById('accessTableBody');
+  body.innerHTML='';
+  (Array.isArray(rows)?rows:[]).forEach(function(row){
+    appendAccessRowElement({
+      accessId:row['WBアクセスID']||'',
+      stationRouteRecordId:row['駅路線レコードID']||'',
+      operatorFormalName:row['鉄道事業者正式名']||'',
+      stationName:first(row,['駅名確定候補','駅名取得値']),
+      routeName:first(row,['路線名確定候補','路線名取得値']),
+      walkMinutes:first(row,['徒歩分数候補','徒歩分数取得値']),
+      representative:row['代表駅候補']||'候補',
+      displayOrder:row['表示順']||'',
+      confirmationState:row['確認状態']||'未確認',
+      recordState:row['レコード状態']||'有効'
+    });
+  });
+  if(!body.children.length)addAccessRow();
+}
+
+function addAccessRow(){
+  const body=document.getElementById('accessTableBody');
+  appendAccessRowElement({displayOrder:body.children.length+1,representative:body.children.length?'候補':'代表',confirmationState:'未確認',recordState:'有効'});
+  setDirtyState(true);
+}
+
+function appendAccessRowElement(data){
+  const body=document.getElementById('accessTableBody');
+  const tr=document.createElement('tr');
+  tr.dataset.accessId=data.accessId||'';
+  tr.dataset.recordState=data.recordState||'有効';
+  tr.dataset.stationRouteRecordId=data.stationRouteRecordId||'';
+  tr.dataset.operatorFormalName=data.operatorFormalName||'';
+
+  tr.innerHTML=`
+    <td>
+      <input type="radio" name="accessRepresentative" ${data.representative==='代表'?'checked':''}>
+    </td>
+    <td class="station-search-cell">
+      <div class="station-search-row">
+        <input class="access-station" value="${esc(data.stationName||'')}" placeholder="駅名・路線名・SR ID">
+        <button class="btn soft small access-search-button" type="button">検索</button>
+      </div>
+      <div class="station-master-meta"></div>
+      <div class="station-candidate-list"></div>
+    </td>
+    <td class="access-route-meta">
+      <input class="access-route" value="${esc(data.routeName||'')}" placeholder="路線名">
+      <div class="access-operator"></div>
+    </td>
+    <td><input class="access-walk" inputmode="numeric" value="${esc(data.walkMinutes||'')}"></td>
+    <td>
+      <select class="access-confirmation">
+        <option value="確認済み">確認済み</option>
+        <option value="未確認">未確認</option>
+        <option value="確認中">確認中</option>
+        <option value="要再確認">要再確認</option>
+        <option value="対象外">対象外</option>
+      </select>
+    </td>
+    <td><input class="access-order" inputmode="numeric" value="${esc(data.displayOrder||'')}"></td>
+    <td><button class="btn secondary small" type="button" onclick="disableAccessRow(this)">${data.recordState==='無効'?'復帰':'無効化'}</button></td>`;
+
+  tr.querySelector('.access-confirmation').value=data.confirmationState||'未確認';
+
+  const stationInput=tr.querySelector('.access-station');
+  const routeInput=tr.querySelector('.access-route');
+  const searchButton=tr.querySelector('.access-search-button');
+
+  searchButton.addEventListener('click',function(){
+    searchStationRouteForRow(tr);
+  });
+
+  stationInput.addEventListener('keydown',function(event){
+    if(event.key==='Enter'){
+      event.preventDefault();
+      searchStationRouteForRow(tr);
+    }
+  });
+
+  stationInput.addEventListener('input',function(){
+    clearStationRouteSelectionIfChanged(tr);
+    setDirtyState(true);
+  });
+
+  routeInput.addEventListener('input',function(){
+    clearStationRouteSelectionIfChanged(tr);
+    setDirtyState(true);
+  });
+
+  tr.addEventListener('change',function(){setDirtyState(true);});
+  tr.classList.toggle('hidden',data.recordState==='無効');
+  updateAccessMasterDisplay(tr);
+  body.appendChild(tr);
+}
+function disableAccessRow(button){
+  const tr=button.closest('tr');
+  if(!tr.dataset.accessId){tr.remove();}
+  else{tr.dataset.recordState='無効';tr.classList.add('hidden');}
+  if(!document.querySelector('#accessTableBody tr:not(.hidden)'))addAccessRow();
+  setDirtyState(true);
+}
+
+function collectAccessRows(){
+  return Array.from(document.querySelectorAll('#accessTableBody tr')).map(function(tr,index){
+    return {
+      accessId:tr.dataset.accessId||'',
+      stationRouteRecordId:tr.dataset.stationRouteRecordId||'',
+      operatorFormalName:tr.dataset.operatorFormalName||'',
+      stationName:String(tr.querySelector('.access-station').value||'').trim(),
+      routeName:String(tr.querySelector('.access-route').value||'').trim(),
+      walkMinutes:String(tr.querySelector('.access-walk').value||'').trim(),
+      representative:tr.querySelector('input[type="radio"]').checked?'代表':'候補',
+      displayOrder:String(tr.querySelector('.access-order').value||index+1).trim(),
+      confirmationState:tr.querySelector('.access-confirmation').value||'未確認',
+      recordState:tr.dataset.recordState||'有効'
+    };
+  }).filter(function(row){
+    return row.accessId||
+      row.stationRouteRecordId||
+      row.stationName||
+      row.routeName||
+      row.recordState==='無効';
+  });
+}
+
+function searchStationRouteForRow(tr){
+  const station=String(tr.querySelector('.access-station').value||'').trim();
+  const route=String(tr.querySelector('.access-route').value||'').trim();
+  const query=[station,route].filter(Boolean).join(' ');
+
+  if(!query){
+    showStationRouteCandidates(tr,[], '駅名・路線名・SR IDを入力してください。');
+    return;
+  }
+
+  const button=tr.querySelector('.access-search-button');
+  button.disabled=true;
+  button.textContent='検索中';
+
+  google.script.run
+    .withSuccessHandler(function(result){
+      button.disabled=false;
+      button.textContent='検索';
+
+      if(!result||result.ok!==true){
+        showStationRouteCandidates(
+          tr,
+          [],
+          result&&result.message?result.message:'候補を検索できませんでした。'
+        );
+        return;
+      }
+
+      showStationRouteCandidates(
+        tr,
+        result.candidates||[],
+        result.message||''
+      );
+    })
+    .withFailureHandler(function(error){
+      button.disabled=false;
+      button.textContent='検索';
+      showStationRouteCandidates(
+        tr,
+        [],
+        error&&error.message?error.message:String(error||'検索エラー')
+      );
+    })
+    .searchStanaviReviewStationRouteCandidates({
+      query:query,
+      municipality:getInputValue('cityInput'),
+      limit:20
+    });
+}
+
+function showStationRouteCandidates(tr,candidates,message){
+  closeAllStationCandidateLists(tr);
+
+  const list=tr.querySelector('.station-candidate-list');
+  list.innerHTML='';
+
+  if(!Array.isArray(candidates)||!candidates.length){
+    list.innerHTML='<div class="station-candidate-empty">'+esc(message||'一致する候補がありません。')+'</div>';
+    list.classList.add('show');
+    return;
+  }
+
+  candidates.forEach(function(candidate){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='station-candidate';
+    button.innerHTML=
+      '<span class="station-candidate-title">'+
+      esc(candidate.displayLabel||((candidate.stationDisplayName||candidate.stationName)+'｜'+(candidate.routeDisplayName||candidate.routeFormalName)))+
+      '</span>'+
+      '<span class="station-candidate-sub">'+
+      esc([
+        candidate.stationRouteRecordId,
+        candidate.municipality,
+        candidate.operatorFormalName,
+        candidate.officialPageName
+      ].filter(Boolean).join(' ／ '))+
+      '</span>';
+
+    button.addEventListener('click',function(){
+      applyStationRouteCandidate(tr,candidate);
+      list.classList.remove('show');
+      setDirtyState(true);
+    });
+
+    list.appendChild(button);
+  });
+
+  list.classList.add('show');
+}
+
+function applyStationRouteCandidate(tr,candidate){
+  tr.dataset.stationRouteRecordId=candidate.stationRouteRecordId||'';
+  tr.dataset.operatorFormalName=candidate.operatorFormalName||'';
+  tr.querySelector('.access-station').value=candidate.stationName||'';
+  tr.querySelector('.access-route').value=candidate.routeFormalName||'';
+  tr.querySelector('.access-confirmation').value='確認済み';
+
+  tr.dataset.selectedStationName=candidate.stationName||'';
+  tr.dataset.selectedRouteName=candidate.routeFormalName||'';
+
+  updateAccessMasterDisplay(tr,candidate);
+}
+
+function updateAccessMasterDisplay(tr,candidate){
+  const id=tr.dataset.stationRouteRecordId||'';
+  const operator=tr.dataset.operatorFormalName||'';
+  const meta=tr.querySelector('.station-master-meta');
+  const operatorBox=tr.querySelector('.access-operator');
+
+  if(id){
+    meta.textContent='選択済み：'+id;
+    meta.classList.add('is-selected');
+  }else{
+    meta.textContent='マスター未選択（文字列保存）';
+    meta.classList.remove('is-selected');
+  }
+
+  operatorBox.textContent=operator||'鉄道事業者未確定';
+
+  if(candidate&&candidate.officialUrl){
+    const link=document.createElement('a');
+    link.href=candidate.officialUrl;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.textContent=' ／ 公式根拠';
+    link.style.marginLeft='6px';
+    meta.appendChild(link);
+  }
+
+  tr.dataset.selectedStationName=
+    tr.dataset.selectedStationName||
+    String(tr.querySelector('.access-station').value||'').trim();
+
+  tr.dataset.selectedRouteName=
+    tr.dataset.selectedRouteName||
+    String(tr.querySelector('.access-route').value||'').trim();
+}
+
+function clearStationRouteSelectionIfChanged(tr){
+  const currentStation=String(tr.querySelector('.access-station').value||'').trim();
+  const currentRoute=String(tr.querySelector('.access-route').value||'').trim();
+
+  if(
+    tr.dataset.stationRouteRecordId &&
+    (
+      currentStation!==(tr.dataset.selectedStationName||'') ||
+      currentRoute!==(tr.dataset.selectedRouteName||'')
+    )
+  ){
+    tr.dataset.stationRouteRecordId='';
+    tr.dataset.operatorFormalName='';
+    tr.querySelector('.access-confirmation').value='要再確認';
+    updateAccessMasterDisplay(tr);
+  }
+}
+
+function closeAllStationCandidateLists(exceptRow){
+  document.querySelectorAll('.station-candidate-list.show').forEach(function(list){
+    if(!exceptRow||!exceptRow.contains(list)){
+      list.classList.remove('show');
+    }
+  });
+}
+
+document.addEventListener('click',function(event){
+  if(!event.target.closest('.station-search-cell')){
+    closeAllStationCandidateLists();
+  }
+});
+function renderPriceRows(rows){
+  const body=document.getElementById('priceTableBody');
+  body.innerHTML='';
+  (Array.isArray(rows)?rows:[]).forEach(function(row){
+    appendPriceRowElement({
+      priceId:row['WB料金ID']||'',
+      priceType:row['料金区分候補']||'未確認',
+      regularPrice:first(row,['通常料金数値候補','通常料金取得値']),
+      minimumHours:first(row,['最低利用時間数値候補','最低利用時間取得値']),
+      officialText:row['公式料金表記']||'',
+      conditions:row['適用条件']||'',
+      confirmationState:row['確認状態']||'未確認',
+      recordState:row['レコード状態']||'有効'
+    });
+  });
+  if(!body.children.length)addPriceRow();
+}
+
+function addPriceRow(){
+  appendPriceRowElement({priceType:'未確認',confirmationState:'未確認',recordState:'有効'});
+  setDirtyState(true);
+}
+
+function appendPriceRowElement(data){
+  const body=document.getElementById('priceTableBody');
+  const tr=document.createElement('tr');
+  tr.dataset.priceId=data.priceId||'';
+  tr.dataset.recordState=data.recordState||'有効';
+  tr.innerHTML=`<td><select class="price-type"><option>スチール</option><option>ムービー</option><option>共通</option><option>その他</option><option>未確認</option></select></td><td><input class="price-regular" inputmode="numeric" value="${esc(data.regularPrice||'')}"></td><td><input class="price-minimum" inputmode="decimal" value="${esc(data.minimumHours||'')}"></td><td><textarea class="price-official">${esc(data.officialText||'')}</textarea></td><td><textarea class="price-conditions">${esc(data.conditions||'')}</textarea></td><td><select class="price-confirmation"><option value="確認済み">確認済み</option><option value="未確認">未確認</option><option value="要再確認">要再確認</option><option value="取得失敗">取得失敗</option><option value="ページ不存在">ページ不存在</option><option value="対象外">対象外</option></select></td><td><button class="btn secondary small" type="button" onclick="disablePriceRow(this)">${data.recordState==='無効'?'復帰':'無効化'}</button></td>`;
+  tr.querySelector('.price-type').value=data.priceType||'未確認';
+  tr.querySelector('.price-confirmation').value=data.confirmationState||'未確認';
+  tr.addEventListener('input',function(){setDirtyState(true);});
+  tr.addEventListener('change',function(){setDirtyState(true);});
+  tr.classList.toggle('hidden',data.recordState==='無効');
+  body.appendChild(tr);
+}
+
+function disablePriceRow(button){
+  const tr=button.closest('tr');
+  if(!tr.dataset.priceId){tr.remove();}
+  else{tr.dataset.recordState='無効';tr.classList.add('hidden');}
+  if(!document.querySelector('#priceTableBody tr:not(.hidden)'))addPriceRow();
+  setDirtyState(true);
+}
+
+function collectPriceRows(){
+  return Array.from(document.querySelectorAll('#priceTableBody tr')).map(function(tr){
+    return {
+      priceId:tr.dataset.priceId||'',
+      priceType:tr.querySelector('.price-type').value||'未確認',
+      regularPrice:String(tr.querySelector('.price-regular').value||'').trim(),
+      minimumHours:String(tr.querySelector('.price-minimum').value||'').trim(),
+      officialText:String(tr.querySelector('.price-official').value||'').trim(),
+      conditions:String(tr.querySelector('.price-conditions').value||'').trim(),
+      confirmationState:tr.querySelector('.price-confirmation').value||'未確認',
+      recordState:tr.dataset.recordState||'有効'
+    };
+  }).filter(function(row){return row.priceId||row.regularPrice||row.officialText||row.conditions||row.recordState==='無効';});
+}
+
+function getInputValue(id){
+  const element=document.getElementById(id);
+  return element ? String(element.value||'').trim() : '';
+}
+
+function collectAlertConfirmations(){
+  return Array.from(document.querySelectorAll('.alert-confirmation')).map(function(element){
+    return {
+      matchId:String(element.dataset.matchId||'').trim(),
+      confirmationState:String(element.value||'未対応').trim(),
+      changed:String(element.dataset.changed||'0')==='1'
+    };
+  }).filter(function(row){return row.matchId&&row.changed;});
+}
+
+function saveCurrentRecord(moveNext){
+  if(!state.currentRecordId){
+    showError('保存対象の案件が選択されていません。');
+    return;
+  }
+
+  const payload=buildBasicSavePayload();
+  payload.moveNext=moveNext===true;
+
+  setSavingState(true);
+  mockMessage(moveNext?'保存して次の案件を読み込んでいます…':'保存しています…');
+
+  google.script.run
+    .withSuccessHandler(function(result){
+      setSavingState(false);
+
+      if(!result||!result.ok){
+        const message=result&&result.message?result.message:'保存できませんでした。';
+        showError(message);
+        showSavePopup('error','保存できませんでした',message);
+        reloadCurrentRecordAfterSaveFailure();
+        return;
+      }
+
+      const record=result.record;
+
+      if(record&&record.ok){
+        setDirtyState(false);
+        state.currentRecordId=record.recordId||'';
+        state.currentIndex=record.index||0;
+        state.total=record.total||state.total;
+        populate(record);
+        highlight();
+      }
+
+      if(result.movedNext){
+        mockMessage('保存し、次の案件へ移動しました。');
+        showSavePopup('success','保存しました','次の案件へ移動しました。');
+      }else if(result.isLastRecord&&moveNext){
+        mockMessage('保存しました。最後の案件です。');
+        showSavePopup('success','保存しました','最後の案件です。');
+      }else{
+        mockMessage('保存しました。');
+        showSavePopup('success','保存しました','変更内容を保管庫へ保存しました。');
+      }
+    })
+    .withFailureHandler(function(error){
+      setSavingState(false);
+      const message=error&&error.message?error.message:String(error);
+      showError(message);
+      showSavePopup('error','保存できませんでした',message);
+      reloadCurrentRecordAfterSaveFailure();
+    })
+    .saveStanaviReviewWorkbenchAll(payload);
+}
+
+
+function reloadCurrentRecordAfterSaveFailure(){
+  if(!state.currentRecordId){
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(record){
+      if(record&&record.ok){
+        state.currentRecordId=record.recordId||'';
+        state.currentIndex=record.index||0;
+        state.total=record.total||state.total;
+        populate(record);
+        highlight();
+        setDirtyState(false);
+        mockMessage('保存前の値へ戻しました。');
+      }
+    })
+    .withFailureHandler(function(error){
+      const message=error&&error.message?error.message:String(error);
+      showError(
+        '保存前の値を再読込できませんでした。画面を閉じて開き直してください。' +
+        ' 詳細: ' + message
+      );
+    })
+    .getStanaviReviewWorkbenchRecord(state.currentRecordId);
+}
+
+function setSavingState(saving){
+  document.body.classList.toggle('is-saving',saving);
+  const saveButton=document.getElementById('saveButton');
+  const primary=document.getElementById('workflowPrimaryButton');
+  const returnButton=document.getElementById('workflowReturnButton');
+
+  if(saveButton){
+    saveButton.disabled=saving;
+    saveButton.textContent=saving?'保存中…':'保存';
+  }
+  if(primary)primary.disabled=saving||primary.disabled;
+  if(returnButton)returnButton.disabled=saving;
+}
+
+function highlight(){document.querySelectorAll('.case').forEach(x=>x.classList.toggle('active',x.dataset.recordId===state.currentRecordId));}
+function changeCase(d){
+  const n=state.currentIndex+d;
+  if(n<1||n>state.total)return;
+  requestRecordChange(n);
+}
+function filterCases(){
+  const q=(document.getElementById('caseSearch').value||'').trim().toLowerCase();
+  const status=(document.getElementById('caseStatusFilter').value||'work');
+  const alert=(document.getElementById('caseAlertFilter').value||'all');
+  const workStates=['審査待','審査中','再調査','一次確','二次確'];
+  let visible=0;
+  document.querySelectorAll('.case').forEach(function(item){
+    const itemStatus=String(item.dataset.status||'').trim();
+    const alertCount=Number(item.dataset.alertCount||0);
+    const matchesText=!q||item.textContent.toLowerCase().includes(q);
+    const matchesStatus=status==='all'||(status==='work'?workStates.indexOf(itemStatus)!==-1:itemStatus===status);
+    const matchesAlert=alert==='all'||(alert==='with'?alertCount>0:alertCount===0);
+    const show=matchesText&&matchesStatus&&matchesAlert;
+    item.style.display=show?'':'none';
+    if(show)visible++;
+  });
+  const pill=document.getElementById('caseCountPill');
+  if(pill)pill.textContent=visible+' / '+state.records.length+'件';
+}
+function normalizeEquipmentValue(value){
+  const normalized=String(value||'').trim();
+  if(normalized==='あり'||normalized==='なし'||normalized==='条件付き'){
+    return normalized;
+  }
+  return '未確認';
+}
+
+function setConnection(s){document.getElementById('connectionState').textContent=s;}function setv(id,v){const e=document.getElementById(id);if(e)e.value=v??'';}function first(o,ks){for(const k of ks){if(o[k]!==''&&o[k]!=null)return o[k];}return '';}function showError(m){setConnection('接続エラー');document.getElementById('message').innerHTML='<strong>エラー：</strong>'+esc(m);}
+function switchTab(n,b){if(n!=='tag')resetTagTransientUi(true);document.querySelectorAll('.tab-panel').forEach(x=>x.classList.add('hidden'));const p=document.getElementById('tab-'+n);if(p)p.classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');}
+function toggleCaseList(){const w=document.getElementById('workspace'),p=document.getElementById('casePanel'),bd=document.getElementById('panelBackdrop'),a=document.getElementById('caseArrow');if(innerWidth<=1180){const o=!p.classList.contains('open');p.classList.toggle('open',o);bd.classList.toggle('show',o);a.textContent=o?'▼':'▶';}else{w.classList.toggle('hide-cases');a.textContent=w.classList.contains('hide-cases')?'▶':'▼';}}
+function toggleEvidence(){const w=document.getElementById('workspace'),p=document.getElementById('evidencePanel'),a=document.getElementById('evidenceArrow');if(innerWidth<=1180){p.classList.toggle('open');a.textContent=p.classList.contains('open')?'▼':'▶';}else{w.classList.toggle('hide-evidence');const h=w.classList.contains('hide-evidence');p.classList.toggle('open',!h);a.textContent=h?'▶':'▼';}}
+function closeOverlays(){document.getElementById('casePanel').classList.remove('open');document.getElementById('panelBackdrop').classList.remove('show');document.getElementById('caseArrow').textContent='▶';}
+function syncPanelArrows(){const p=document.getElementById('evidencePanel');if(innerWidth>1180){p.classList.add('open');document.getElementById('caseArrow').textContent='▼';document.getElementById('evidenceArrow').textContent='▼';}else{document.getElementById('caseArrow').textContent='▶';document.getElementById('evidenceArrow').textContent='▶';}}
+function openCandidateReturnDialog(){
+  if(!state.currentRecordId){showError('対象案件を選択してください。');return;}
+  document.getElementById('candidateReturnReviewerInput').value=getInputValue('workflowReviewerInput').trim();
+  document.getElementById('candidateReturnReasonInput').value='';
+  document.getElementById('candidateReturnError').textContent='';
+  document.getElementById('candidateReturnBackdrop').classList.add('show');
+  setTimeout(function(){document.getElementById('candidateReturnReviewerInput').focus();},0);
+}
+function closeCandidateReturnDialog(){document.getElementById('candidateReturnBackdrop').classList.remove('show');}
+function confirmCandidateReturn(){
+  const reviewer=getInputValue('candidateReturnReviewerInput').trim();
+  const reason=getInputValue('candidateReturnReasonInput').trim();
+  const error=document.getElementById('candidateReturnError');
+  if(!reviewer||!reason){error.textContent='実行者名と差戻し理由を入力してください。';return;}
+  setv('workflowReviewerInput',reviewer);
+  closeCandidateReturnDialog();
+  runWorkflowAction('return',{reviewer:reviewer,reason:reason});
+}
+function runWorkflowAction(kind,override){
+  if(!state.currentRecordId){showError('対象案件を選択してください。');return;}
+  const reviewer=String((override&&override.reviewer)||getInputValue('workflowReviewerInput')||'').trim();
+  if(!reviewer&&kind!=='internalSecond'){showError('確認者を入力してください。');return;}
+  const payload=buildBasicSavePayload();payload.moveNext=false;
+  const studioName=getInputValue('studioNameInput')||'対象スタジオ';
+  const exclusionPin=kind==='exclude'?window.prompt('対象外認証PINを入力してください。'):'';
+  if(kind==='exclude'&&exclusionPin===null)return;
+  const actionLabel=kind==='first'?'第一次確認・内部二次確認':kind==='internalSecond'?'内部二次確認':kind==='b'?'公開候補へ':kind==='research'?'再調査':kind==='exclude'?'対象外':'公開候補を保管庫へ戻す';
+  setSavingState(true);mockMessage(actionLabel+'を保存しています…');showSavePopup('success',actionLabel+'を保存しています…',studioName+'を処理中です。完了するまで操作しないでください。');
+  google.script.run.withSuccessHandler(function(saved){
+    if(!saved||!saved.ok){setSavingState(false);showError(saved&&saved.message||'保存できませんでした。');showSavePopup('error',actionLabel+'は完了していません',saved&&saved.message||'保存できませんでした。');return;}
+    const workflow={recordId:state.currentRecordId,reviewer:reviewer,reason:String((override&&override.reason)||getInputValue('workflowReasonInput')||'').trim(),memo:getInputValue('workflowMemoInput').trim(),pin:exclusionPin};
+    const done=function(result){setSavingState(false);if(!result||!result.ok){const m=result&&result.message||'工程を更新できませんでした。';showError(m);showSavePopup('error',actionLabel+'は完了していません',m);return;}mockMessage(result.message||'工程を更新しました。');showSavePopup('success',actionLabel+'が完了しました',studioName+'：'+(result.beforeState||'')+' → '+(result.state||''));setDirtyState(false);loadCaseList(state.currentRecordId);};
+    const failed=function(error){setSavingState(false);const m=error&&error.message?error.message:String(error);showError(m);showSavePopup('error',actionLabel+'は完了していません',m);reloadCurrentRecordAfterSaveFailure();};
+    if(kind==='research')google.script.run.withSuccessHandler(done).withFailureHandler(failed).markStanaviReviewWorkbenchResearch(workflow);
+    else if(kind==='exclude')google.script.run.withSuccessHandler(done).withFailureHandler(failed).excludeStanaviReviewWorkbenchRecord(workflow);
+    else if(kind==='return')google.script.run.withSuccessHandler(done).withFailureHandler(failed).returnStanaviReviewWorkbenchFromBCandidate(workflow);
+    else if(kind==='first')google.script.run.withSuccessHandler(done).withFailureHandler(failed).completeStanaviReviewWorkbenchFirstCheck(workflow);
+    else if(kind==='internalSecond')google.script.run.withSuccessHandler(done).withFailureHandler(failed).completeStanaviReviewWorkbenchInternalSecondCheck(workflow);
+    else if(kind==='b')google.script.run.withSuccessHandler(done).withFailureHandler(failed).sendStanaviReviewWorkbenchToBCandidate(workflow);
+  }).withFailureHandler(function(error){setSavingState(false);showError(error&&error.message?error.message:String(error));}).saveStanaviReviewWorkbenchAll(payload);
+}
+function mockMessage(t){document.getElementById('message').innerHTML='<strong>操作結果：</strong>'+esc(t);}function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}function escJs(v){
+  return String(v == null ? '' : v)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'");
+}
+</script>
+
+  
+  <div class="unsaved-popup-backdrop" id="unsavedPopupBackdrop">
+    <div class="unsaved-popup" role="dialog" aria-modal="true" aria-labelledby="unsavedPopupTitle">
+      <div class="unsaved-popup-icon">!</div>
+      <div class="unsaved-popup-title" id="unsavedPopupTitle">未保存の変更があります</div>
+      <div class="unsaved-popup-message">
+        このまま別の案件へ移動すると、変更内容は失われます。
+      </div>
+      <div class="unsaved-popup-actions">
+        <button class="btn" type="button" onclick="saveAndMoveToPendingTarget()">保存して移動</button>
+        <button class="btn danger-button" type="button" onclick="discardAndMoveToPendingTarget()">保存せず移動</button>
+        <button class="btn secondary" type="button" onclick="cancelPendingMove()">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="save-popup-backdrop" id="savePopupBackdrop">
+    <div class="save-popup" id="savePopup" role="alertdialog" aria-modal="true">
+      <div class="save-popup-icon" id="savePopupIcon">✓</div>
+      <div class="save-popup-title" id="savePopupTitle">保存しました</div>
+      <div class="save-popup-message" id="savePopupMessage"></div>
+      <button class="btn" type="button" onclick="closeSavePopup()">閉じる</button>
+    </div>
+  </div>
+
+  <div class="unsaved-popup-backdrop" id="candidateReturnBackdrop">
+    <div class="unsaved-popup" role="dialog" aria-modal="true" aria-labelledby="candidateReturnTitle">
+      <div class="unsaved-popup-icon">↩</div>
+      <div class="unsaved-popup-title" id="candidateReturnTitle">公開候補を保管庫へ戻す</div>
+      <div class="unsaved-popup-message">公開DB_Bの記録は削除せず、通常公開の対象から外して審査中へ戻します。公開DB_Aは変更しません。</div>
+      <div class="field" style="text-align:left;margin-bottom:10px"><label>実行者名または運用ID</label><input id="candidateReturnReviewerInput" placeholder="氏名または運用ID"></div>
+      <div class="field" style="text-align:left"><label>差戻し理由</label><textarea id="candidateReturnReasonInput" placeholder="例：新工程の実機確認のため"></textarea></div>
+      <div id="candidateReturnError" style="min-height:20px;color:#A61B1B;font-size:13px;margin:8px 0"></div>
+      <div class="unsaved-popup-actions">
+        <button class="btn warn" type="button" onclick="confirmCandidateReturn()">保管庫へ戻す</button>
+        <button class="btn secondary" type="button" onclick="closeCandidateReturnDialog()">戻る</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
